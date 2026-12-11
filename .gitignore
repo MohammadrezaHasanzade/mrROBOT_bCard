@@ -27,3 +27,5 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+# Next.js generated file
+/next-env.d.ts
