@@ -129,6 +129,24 @@ export interface AnnouncementReadDocument {
   readAt: Date;
 }
 
+export interface CommunityMessageDocument {
+  _id?: ObjectId;
+  userId: ObjectId;
+  senderName: string;
+  text: string;
+  createdAt: Date;
+}
+
+export interface SupportMessageDocument {
+  _id?: ObjectId;
+  userId: ObjectId;
+  senderRole: "customer" | "admin";
+  senderName: string;
+  text: string;
+  createdAt: Date;
+  readAt: Date | null;
+}
+
 // Index Initialization
 let indexesPromise: Promise<void> | undefined;
 
@@ -139,6 +157,26 @@ export async function getAuthCollections() {
 
   if (!indexesPromise) {
     indexesPromise = Promise.all([
+      // chat & notif
+      db.collection<CommunityMessageDocument>("communityMessages").createIndex({
+        createdAt: -1,
+      }),
+
+      db.collection<CommunityMessageDocument>("communityMessages").createIndex({
+        userId: 1,
+        createdAt: -1,
+      }),
+
+      db.collection<SupportMessageDocument>("supportMessages").createIndex({
+        userId: 1,
+        createdAt: 1,
+      }),
+
+      db.collection<SupportMessageDocument>("supportMessages").createIndex({
+        userId: 1,
+        senderRole: 1,
+        readAt: 1,
+      }),
       // messege
       db.collection<AnnouncementDocument>("announcements").createIndex({
         status: 1,
@@ -250,5 +288,9 @@ export async function getAuthCollections() {
     announcements: db.collection<AnnouncementDocument>("announcements"),
     announcementReads:
       db.collection<AnnouncementReadDocument>("announcementReads"),
+
+    communityMessages:
+      db.collection<CommunityMessageDocument>("communityMessages"),
+    supportMessages: db.collection<SupportMessageDocument>("supportMessages"),
   };
 }

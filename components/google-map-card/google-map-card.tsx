@@ -20,7 +20,7 @@ export default function GoogleMapCard({
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
   return (
-    <LiquidGlass theme="dark" className="p-1 mb-16">
+    <LiquidGlass theme="dark" className="p-1">
       <section
         dir="rtl"
         className={`
@@ -34,7 +34,7 @@ export default function GoogleMapCard({
           className="
           pointer-events-none absolute
           -top-32 -left-24
-          size-72 rounded-full
+          size-60 rounded-full
           bg-emerald-500/[0.07]
           blur-[100px]
         "
@@ -123,15 +123,13 @@ export default function GoogleMapCard({
             title={`نقشه ${title}`}
             src={src}
             width={800}
-            height={420}
+            height={320}
             allowFullScreen
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             className="
-            block h-60 w-full
+            block h-52 w-full
             border-0
-            sm:h-75
-            lg:h-85
             rounded-xl
           "
           />
@@ -165,7 +163,7 @@ export default function GoogleMapCard({
             target="_blank"
             rel="noopener noreferrer"
             className="
-            shrink-0 text-xs font-semibold
+            shrink-0 text-xs
             text-emerald-400
             transition-colors
             hover:text-emerald-300
@@ -174,8 +172,8 @@ export default function GoogleMapCard({
             focus-visible:outline-emerald-400
           "
           >
-            نمایش نقشه
-            <span aria-hidden="true"> ↗</span>
+            <span className="text-emerald-700">نمایش نقشه</span>
+            <span aria-hidden="true" className="text-emerald-700"> ↗</span>
           </a>
         </div>
       </section>

@@ -6,6 +6,7 @@ import InstallPWA from "@/components/pwa/InstallPWA";
 import Navbar from "@/components/navbar/navbar";
 import Image from "next/image";
 import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const vazirmatn = localFont({
   src: "../public/fonts/vazirmatn/Vazirmatn-Regular.ttf",
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             overscroll-y-contain scroll-smooth"
           >
             {children}
+            <SpeedInsights />
           </section>
           <Navbar />
         </main>

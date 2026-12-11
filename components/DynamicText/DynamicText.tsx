@@ -2,25 +2,25 @@
 
 import { useEffect, useState } from "react";
 
-
 interface DataProps {
-  data : string[]
+  data: string | string[];
+  className?: string;
 }
 
-export default function DynamicText({data}: DataProps) {
+export default function DynamicText({ data, className = "" }: DataProps) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
-  if (data.length <= 1) return;
+    if (data.length <= 1) return;
 
-  const interval = setInterval(() => {
-    setIndex((current) => (current + 1) % data.length);
-  }, 3000);
+    const interval = setInterval(() => {
+      setIndex((current) => (current + 1) % data.length);
+    }, 3000);
 
-  return () => clearInterval(interval);
-}, [data.length]);
+    return () => clearInterval(interval);
+  }, [data.length]);
 
   return (
-    <div>
+    <div className={`${className}`}>
       {data.length > 0 ? (
         <h3
           key={index}

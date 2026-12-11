@@ -1,11 +1,17 @@
 export const userInfo = {
   business_name: "mr ROBOT",
-  title_one: "پیشرو در تکنولوژی",
-  title_two: "",
+  title_one: "همراه شما در دنیای دیجیتال و فناوری",
+  title_two: [
+    "Beyond Technology",
+    "Design. Develop. Connect.",
+    "Your Digital & Tech Partner",
+    "Innovation Meets Technology",
+    "Smart Solutions, Digital Experiences",
+  ],
   phone: "09301968800",
   phoneNumber: "+989301968800",
   title_three: [
-    "طراحی و برنامه نویسی سایت و وب اپ",
+    "طراحی و برنامه نویسی سایت و وب آپ",
     "کارت ویزیت هوشمند دیجیتال",
     "موبایل و لپتاپ - PS5 - PC",
     "تعمیرات سخت افزار و نرم افزار",
@@ -33,12 +39,20 @@ export const userInfo = {
   },
   gallery: [
     {
-      src: "/images/red.png",
+      src: "/images/img1.jpg",
       alt: "تصویر اول",
     },
     {
-      src: "/images/yellow.png",
+      src: "/images/img2.jpg",
       alt: "تصویر دوم",
     },
+    {
+      src: "/images/img3.jpg",
+      alt: "تصویر سوم",
+    },
+    {
+      src: "/images/img4.jpg",
+      alt: "تصویر چهارم",
+    }
   ],
 };

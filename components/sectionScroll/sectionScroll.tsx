@@ -1,56 +1,51 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
-const sections = [
-  {
-    id: "all",
-    title: "همه اعلان‌ها",
-    description: "تمام اعلان‌های دریافتی شما در این بخش نمایش داده می‌شوند.",
-  },
-  {
-    id: "unread",
-    title: "اعلان‌های خوانده‌نشده",
-    description: "اعلان‌هایی که هنوز مشاهده نکرده‌اید.",
-  },
-  {
-    id: "system",
-    title: "اعلان‌های سیستمی",
-    description: "اطلاع‌رسانی‌ها و پیام‌های مربوط به سیستم.",
-  },
-  {
-    id: "other",
-    title: "سایر اعلان‌ها",
-    description: "سایر پیام‌ها و اطلاع‌رسانی‌ها.",
-  },
-];
+export interface SectionProps {
+  id: string;
+  title: string;
+  description: ReactNode;
+}
 
-export default function NotificationsSections() {
+interface SectionsPropsGroup {
+  sectionData: SectionProps[] | null;
+}
+
+export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wheelLocked = useRef(false);
+
+  const sections = sectionData ?? [];
+  const sectionCount = sections.length;
 
   useEffect(() => {
     const container = containerRef.current;
 
-    if (!container) return;
+    if (!container || sectionCount <= 1) return;
 
     let unlockTimer: ReturnType<typeof setTimeout>;
 
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
 
-      if (wheelLocked.current || Math.abs(event.deltaY) < 10) return;
+      if (wheelLocked.current || Math.abs(event.deltaY) < 10) {
+        return;
+      }
 
-      const currentIndex = Math.round(
-        container.scrollTop / (container.clientHeight * (80 / 90)),
-      );
+      const sectionHeight =
+        container.firstElementChild?.getBoundingClientRect().height;
+
+      if (!sectionHeight) return;
+
+      const currentIndex = Math.round(container.scrollTop / sectionHeight);
+
+      const direction = event.deltaY > 0 ? 1 : -1;
 
       const nextIndex = Math.max(
         0,
-        Math.min(
-          sections.length - 1,
-          currentIndex + (event.deltaY > 0 ? 1 : -1),
-        ),
+        Math.min(sectionCount - 1, currentIndex + direction),
       );
 
       if (nextIndex === currentIndex) return;
@@ -58,13 +53,13 @@ export default function NotificationsSections() {
       wheelLocked.current = true;
 
       container.scrollTo({
-        top: nextIndex * container.clientHeight * (80 / 90),
+        top: nextIndex * sectionHeight,
         behavior: "smooth",
       });
 
       unlockTimer = setTimeout(() => {
         wheelLocked.current = false;
-      }, 650);
+      }, 700);
     };
 
     container.addEventListener("wheel", handleWheel, {
@@ -75,17 +70,20 @@ export default function NotificationsSections() {
       container.removeEventListener("wheel", handleWheel);
       clearTimeout(unlockTimer);
     };
-  }, []);
+  }, [sectionCount]);
+
+  if (sectionCount === 0) return null;
 
   return (
-    <main className="w-full h-[90dvh] overflow-hidden  max-w-lg mx-auto">
+    <section className="mx-auto h-[70dvh] w-full max-w-lg overflow-hidden">
       <div
         ref={containerRef}
         className="
           h-full w-full
-          overflow-y-auto overflow-x-hidden
+          overflow-x-hidden overflow-y-auto
           snap-y snap-mandatory
           overscroll-y-contain
+          touch-pan-y
           scrollbar-none
         "
       >
@@ -93,12 +91,13 @@ export default function NotificationsSections() {
           <section
             key={section.id}
             id={section.id}
+            aria-labelledby={`${section.id}-title`}
             className="
               relative
-              h-[80dvh] min-h-[80dvh]
+              h-[65dvh] min-h-[60dvh]
               w-full
               snap-start snap-always
-              px-4 py-5
+              px-4 py-2
             "
           >
             <div
@@ -109,26 +108,32 @@ export default function NotificationsSections() {
                 border border-white/10
                 bg-white/3
                 p-5
-                backdrop-blur-2xl
+                backdrop-blur-lg
               "
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">
+                <div
+                  id={`${section.id}-title`}
+                  className="text-lg font-bold text-white"
+                >
                   {section.title}
-                </h2>
+                </div>
 
-                <span className="text-xs text-white/40">
-                  {index + 1} / {sections.length}
+                <span
+                  dir="ltr"
+                  className="text-xs text-white/60 bg-black py-1 px-2 rounded-2xl border border-white/20"
+                >
+                  {index + 1} / {sectionCount}
                 </span>
               </div>
 
-              <p className="mt-3 text-sm text-white/50">
+              <div className="mt-1 text-white/80">
                 {section.description}
-              </p>
+              </div>
             </div>
           </section>
         ))}
       </div>
-    </main>
+    </section>
   );
 }

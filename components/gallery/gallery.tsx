@@ -139,9 +139,9 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
   };
 
   return (
-    <LiquidGlass theme="dark" className="py-4 px-6 mx-auto w-11/12 max-w-80" >
+    <LiquidGlass theme="dark" className="py-4 px-6 mx-auto w-full max-w-80 h-11/12 mt-8" >
       <div
-        className={`relative mx-auto w-full max-w-80 ${className}`}
+        className={`relative mx-auto size-full ${className}`}
         onKeyDown={handleKeyDown}
         tabIndex={0}
         role="region"
@@ -150,7 +150,7 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
         {/* Gallery */}
         <div
           className="
-          relative aspect-4/5 w-full
+          relative aspect-4/6 w-full
           overflow-hidden rounded-2xl
           select-none
           touch-pan-y
@@ -198,11 +198,11 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
                 }}
                 aria-label="عکس قبلی"
                 className="
-                absolute left-3 top-1/2 z-20
-                -translate-y-1/2
+                absolute left-1 top-2/3 z-20
+                -translate-y-1/3
                 grid size-10 place-items-center
                 rounded-full
-                 bg-black/5 text-white
+                 bg-white/20 text-white
                 backdrop-blur-md
                 transition-colors
                 hover:bg-black/10
@@ -215,7 +215,7 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="size-5"
+                  className="size-10"
                 >
                   <path d="m15 18-6-6 6-6" />
                 </svg>
@@ -229,11 +229,11 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
                 }}
                 aria-label="عکس بعدی"
                 className="
-                absolute right-3 top-1/2 z-20
-                -translate-y-1/2
+                absolute right-1 top-2/3 z-20
+                -translate-y-1/3
                 grid size-10 place-items-center
                 rounded-full
-                bg-black/5 text-white
+                bg-white/20 text-white
                 backdrop-blur-md
                 transition-colors
                 hover:bg-black/10
@@ -246,7 +246,7 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="size-5"
+                  className="size-10"
                 >
                   <path d="m9 18 6-6-6-6" />
                 </svg>
