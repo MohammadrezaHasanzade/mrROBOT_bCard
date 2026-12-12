@@ -8,8 +8,10 @@ import Image from "next/image";
 import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import JsonLd from "@/components/JsonLd";
+import { Analytics } from "@vercel/analytics/next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
 
 const vazirmatn = localFont({
   src: "../public/fonts/vazirmatn/Vazirmatn-Regular.ttf",
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
   creator: "mr_ROBOT",
   publisher: "MR_ROBOT",
 
-   alternates: {
+  alternates: {
     canonical: "/",
   },
 
@@ -121,7 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex w-full h-screen flex-col select-none">
         <InstallPWA />
-        
+
         <main className="flex h-dvh w-full flex-col overflow-hidden relative">
           <MatrixBackground className="absolute top-0 left-0 -z-40 brightness-75" />
           <Image
@@ -141,6 +143,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <JsonLd siteUrl={siteUrl} />
             {children}
             <SpeedInsights />
+            <Analytics />
           </section>
           <Navbar />
         </main>
