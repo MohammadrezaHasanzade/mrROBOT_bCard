@@ -32,8 +32,8 @@ export default function PhoneMockup({
         ${className}
       `}
       style={{
-        width: "min(90vw, calc(55dvh * 1.019))",
-        aspectRatio: "430 / 422",
+        width: "min(96vw, 58dvh)",
+        aspectRatio: "430 / 385",
       }}
     >
       {/* Screen Background */}
@@ -71,7 +71,7 @@ export default function PhoneMockup({
         src="/images/phone-frame.png"
         alt="قاب گوشی"
         fill
-        sizes="90vw"
+        sizes="96vw"
         loading="lazy"
         decoding="async"
         draggable={false}

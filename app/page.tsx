@@ -21,7 +21,7 @@ export default function Page() {
           />
         </Reveal>
         <Reveal delay={2000}>
-          <p className=" text-2xl shine-text-gold">{userInfo.title_one}</p>
+          <p className=" text-xl shine-text-gold text-center">{userInfo.title_one}</p>
         </Reveal>
         <Reveal delay={3000}>
           <a
@@ -41,7 +41,7 @@ export default function Page() {
       <Reveal delay={5000}>
         <LiquidGlass
           theme="dark"
-          className=" py-2 px-8 transition-all duration-100 hover:scale-105 hover:animate-pulse"
+          className=" py-2 px-4 transition-all duration-100 hover:scale-105 hover:animate-pulse"
         >
           <div className="flex justify-center items-center gap-2">
             <CopyLinkButton url={userInfo.map.src}>
@@ -59,7 +59,7 @@ export default function Page() {
       <Reveal delay={6000}>
         <DynamicText
           data={userInfo.title_two}
-          className="text-xl shine-text-gold"
+          className="text-lg shine-text-gold"
         />
       </Reveal>
     </section>

@@ -9,8 +9,10 @@ import {
   type MouseEvent,
 } from "react";
 import LiquidGlass from "../ui/LiquidGlass";
+import Link from "next/link";
 
 export type GalleryImage = {
+  title: string;
   src: string;
   alt: string;
 };
@@ -139,7 +141,10 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
   };
 
   return (
-    <LiquidGlass theme="dark" className="py-4 px-6 mx-auto w-full max-w-80 h-11/12 mt-8" >
+    <LiquidGlass
+      theme="dark"
+      className="py-4 px-6 mx-auto w-full max-w-80 h-11/12 mt-8"
+    >
       <div
         className={`relative mx-auto size-full ${className}`}
         onKeyDown={handleKeyDown}
@@ -147,6 +152,9 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
         role="region"
         aria-label="گالری تصاویر"
       >
+        <h2 className="text-2xl font-black shine-text absolute top-1 right-1/2 translate-x-1/2 z-10">
+          {activeImage.title}
+        </h2>
         {/* Gallery */}
         <div
           className="
@@ -286,6 +294,18 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
             ))}
           </div>
         )}
+        <Link
+          href={""}
+          className="absolute bottom-5 left-3 py-2 px-5 rounded-md
+        bg-emerald-500/80
+        text-2xl font-bold text-white/80
+        transition hover:bg-emerald-400
+        active:scale-[0.99]
+        disabled:cursor-not-allowed
+        disabled:opacity-50"
+        >
+          مشاهده
+        </Link>
       </div>
     </LiquidGlass>
   );

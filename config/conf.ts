@@ -21,11 +21,57 @@ export const userInfo = {
   telegram: "@mrROBOT8800",
   instagram: "@mr_robot.io",
   address: "مهستان بلوار امام رضا خیابان میعاد",
-  balad_loc: "https://balad.ir/p/5zkKLtE77THX9d",
+  balad_loc: "https://balad.ir/p/3sU0q46nU4kr8h",
+  neshan_loc: "https://nshn.ir/sbv02LexoYCO",
   logoImg: "/logo/logo.png",
   tab_title: "آقای ربات|mrROBOT",
-  description: "",
-  keywords: "",
+  description:
+    "MR_ROBOT؛ ارائه خدمات طراحی و توسعه وب‌سایت، برنامه‌نویسی وب‌اپلیکیشن، طراحی لوگو و کارت ویزیت دیجیتال، فروش موبایل، لپ‌تاپ و کنسول بازی و تعمیرات تخصصی تجهیزات دیجیتال.",
+  keywords: [
+    // Brand
+    "MR_ROBOT",
+    "mr_robot.io",
+    "MR ROBOT",
+
+    // Web Development
+    "طراحی سایت",
+    "برنامه نویسی وب",
+    "طراحی وب سایت اختصاصی",
+    "توسعه وب اپلیکیشن",
+    "برنامه نویس وب",
+    "طراحی سایت حرفه ای",
+    "Next.js Developer",
+    "Web Developer",
+    "Web Development",
+    "Frontend Developer",
+    "Full Stack Developer",
+
+    // Digital Design
+    "طراحی لوگو",
+    "طراحی هویت بصری",
+    "کارت ویزیت دیجیتال",
+    "Digital Business Card",
+    "Logo Design",
+
+    // Digital Products
+    "فروش موبایل",
+    "خرید لپ تاپ",
+    "فروش لپ تاپ",
+    "فروش کنسول بازی",
+    "لوازم جانبی موبایل",
+    "لوازم جانبی کامپیوتر",
+    "Mobile Accessories",
+    "Laptop",
+    "Gaming Console",
+
+    // Repair
+    "تعمیرات موبایل",
+    "تعمیر لپ تاپ",
+    "تعمیرات سخت افزاری",
+    "تعمیرات نرم افزاری",
+    "Hardware Repair",
+    "Software Repair",
+  ],
   lat: "35.994027225525876",
   lng: "50.69874932857679",
   bgImgSrc: "",
@@ -39,20 +85,24 @@ export const userInfo = {
   },
   gallery: [
     {
+      title: "طرح پایه",
       src: "/images/img1.jpg",
       alt: "تصویر اول",
     },
     {
+      title: "طرح پایه",
       src: "/images/img2.jpg",
       alt: "تصویر دوم",
     },
     {
+      title: "طرح پایه",
       src: "/images/img3.jpg",
       alt: "تصویر سوم",
     },
     {
+      title: "طرح پایه",
       src: "/images/img4.jpg",
       alt: "تصویر چهارم",
-    }
+    },
   ],
 };

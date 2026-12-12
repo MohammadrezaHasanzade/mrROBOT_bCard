@@ -77,7 +77,7 @@ export default function ContactUs() {
             className=" p-2 hover:scale-110 hover:p-3 transition-all"
           >
             <a
-              href={`https://nshn.ir/?lat=${userInfo.lat}&lng=${userInfo.lng}`}
+              href={userInfo.neshan_loc}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -95,7 +95,7 @@ export default function ContactUs() {
             className=" p-2 hover:scale-110 hover:p-3 transition-all"
           >
             <a
-              href={`${userInfo.balad_loc}`}
+              href={userInfo.balad_loc}
               target="_blank"
               rel="noopener noreferrer"
             >

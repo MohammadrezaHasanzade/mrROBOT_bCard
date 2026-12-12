@@ -24,7 +24,7 @@ export default function DynamicText({ data, className = "" }: DataProps) {
       {data.length > 0 ? (
         <h3
           key={index}
-          className="text-center font-bold text-2xl text-olive-100 text-shadow-amber-200 mt-5"
+          className="text-center font-bold text-lg text-olive-100 text-shadow-amber-200 mt-5"
         >
           {data[index]}
         </h3>

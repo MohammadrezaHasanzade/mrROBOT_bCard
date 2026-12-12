@@ -7,6 +7,9 @@ import Navbar from "@/components/navbar/navbar";
 import Image from "next/image";
 import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import JsonLd from "@/components/JsonLd";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
 
 const vazirmatn = localFont({
   src: "../public/fonts/vazirmatn/Vazirmatn-Regular.ttf",
@@ -25,13 +28,15 @@ const kenia = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+
   title: {
     default: userInfo.tab_title,
-    template: userInfo.business_name,
+    template: "%s | MR_ROBOT",
   },
   description: userInfo.description,
   keywords: `${userInfo.keywords}`,
-  applicationName: `${userInfo.tab_title}`,
+  applicationName: "mr ROBOT business-card",
   appleWebApp: {
     capable: true,
     title: `${userInfo.tab_title}`,
@@ -40,14 +45,33 @@ export const metadata: Metadata = {
   authors: [
     {
       name: "mr_ROBOT",
+      url: siteUrl,
     },
   ],
 
   creator: "mr_ROBOT",
+  publisher: "MR_ROBOT",
 
-  robots: {
-    index: true,
-    follow: true,
+   alternates: {
+    canonical: "/",
+  },
+
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    url: "/",
+    siteName: "MR_ROBOT",
+    title: "MR_ROBOT | فراتر از دنیای تکنولوژی",
+    description:
+      "طراحی و توسعه وب، ساخت کارت ویزیت دیجیتال، طراحی لوگو، فروش تجهیزات دیجیتال و خدمات تخصصی تعمیرات.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "MR_ROBOT - Digital & Technology Solutions",
+      },
+    ],
   },
 
   icons: {
@@ -56,20 +80,27 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
 
-  openGraph: {
-    type: "website",
-    locale: "fa_IR",
-    siteName: `${userInfo.tab_title}`,
-    url: process.env.NEXT_PUBLIC_SITE_URL,
-    title: `${userInfo.tab_title}`,
-    description: `${userInfo.description}`,
-  },
-
   twitter: {
     card: "summary_large_image",
-    title: `${userInfo.tab_title}`,
-    description: `${userInfo.description}`,
+    title: "MR_ROBOT | Digital & Technology Solutions",
+    description:
+      "طراحی وب، برنامه‌نویسی، فروش تجهیزات دیجیتال و خدمات تعمیرات.",
+    images: ["/og-image.jpg"],
   },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
+  category: "technology",
 };
 
 export const viewport: Viewport = {
@@ -107,6 +138,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             overflow-x-hidden overflow-y-auto
             overscroll-y-contain scroll-smooth"
           >
+            <JsonLd siteUrl={siteUrl} />
             {children}
             <SpeedInsights />
           </section>

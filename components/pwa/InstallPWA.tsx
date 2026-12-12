@@ -15,7 +15,52 @@ interface BeforeInstallPromptEvent extends Event {
 
 type DevicePlatform = "ios" | "android" | null;
 
-/* Installed State Store */
+/* -------------------------------------------------------------------------- */
+/*                            Platform Detection                              */
+/* -------------------------------------------------------------------------- */
+
+function detectPlatform(): DevicePlatform {
+  const userAgent = navigator.userAgent;
+  const platform = navigator.platform;
+  const touchPoints = navigator.maxTouchPoints;
+
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(userAgent) ||
+    (/Macintosh|MacIntel/i.test(userAgent + platform) &&
+      touchPoints > 1);
+
+  if (isIOS) return "ios";
+
+  if (/Android/i.test(userAgent)) return "android";
+
+  return null;
+}
+
+function subscribeToPlatform(callback: () => void) {
+  window.addEventListener("pageshow", callback);
+  window.addEventListener("focus", callback);
+  window.addEventListener("resize", callback);
+
+  queueMicrotask(callback);
+
+  return () => {
+    window.removeEventListener("pageshow", callback);
+    window.removeEventListener("focus", callback);
+    window.removeEventListener("resize", callback);
+  };
+}
+
+function getPlatformSnapshot(): DevicePlatform {
+  return detectPlatform();
+}
+
+function getServerPlatformSnapshot(): DevicePlatform {
+  return null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Installed State                               */
+/* -------------------------------------------------------------------------- */
 
 const installedSubscribers = new Set<() => void>();
 
@@ -29,36 +74,9 @@ function markPwaInstalled() {
   installedSubscribers.forEach((callback) => callback());
 }
 
-function subscribeToInstalledState(callback: () => void) {
-  installedSubscribers.add(callback);
-
-  const mediaQuery = window.matchMedia(
-    "(display-mode: standalone)"
-  );
-
-  const handleAppInstalled = () => {
-    markPwaInstalled();
-  };
-
-  mediaQuery.addEventListener("change", callback);
-
-  window.addEventListener("pageshow", callback);
-  window.addEventListener("appinstalled", handleAppInstalled);
-
-  return () => {
-    installedSubscribers.delete(callback);
-
-    mediaQuery.removeEventListener("change", callback);
-
-    window.removeEventListener("pageshow", callback);
-    window.removeEventListener("appinstalled", handleAppInstalled);
-  };
-}
-
-function getInstalledSnapshot() {
-  const isStandalone = window.matchMedia(
-    "(display-mode: standalone)"
-  ).matches;
+function getInstalledSnapshot(): boolean {
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches;
 
   const isIOSStandalone =
     (navigator as Navigator & { standalone?: boolean })
@@ -71,44 +89,49 @@ function getServerInstalledSnapshot() {
   return false;
 }
 
-/* Device Platform Store */
+function subscribeToInstalledState(callback: () => void) {
+  installedSubscribers.add(callback);
 
-function subscribeToPlatform() {
-  return () => {};
+  const mediaQuery = window.matchMedia("(display-mode: standalone)");
+
+  const handleAppInstalled = () => {
+    markPwaInstalled();
+  };
+
+  mediaQuery.addEventListener("change", callback);
+
+  window.addEventListener("pageshow", callback);
+  window.addEventListener("focus", callback);
+  window.addEventListener("appinstalled", handleAppInstalled);
+
+  queueMicrotask(callback);
+
+  return () => {
+    installedSubscribers.delete(callback);
+
+    mediaQuery.removeEventListener("change", callback);
+
+    window.removeEventListener("pageshow", callback);
+    window.removeEventListener("focus", callback);
+    window.removeEventListener("appinstalled", handleAppInstalled);
+  };
 }
 
-function getPlatformSnapshot(): DevicePlatform {
-  const userAgent = navigator.userAgent;
-
-  const isIOS =
-    /iPad|iPhone|iPod/i.test(userAgent) ||
-    (navigator.platform === "MacIntel" &&
-      navigator.maxTouchPoints > 1);
-
-  if (isIOS) return "ios";
-
-  if (/Android/i.test(userAgent)) return "android";
-
-  return null;
-}
-
-function getServerPlatformSnapshot(): DevicePlatform {
-  return null;
-}
-
-/* Install PWA Component */
+/* -------------------------------------------------------------------------- */
+/*                              Install PWA                                   */
+/* -------------------------------------------------------------------------- */
 
 export default function InstallPWA() {
   const platform = useSyncExternalStore(
     subscribeToPlatform,
     getPlatformSnapshot,
-    getServerPlatformSnapshot
+    getServerPlatformSnapshot,
   );
 
   const isInstalled = useSyncExternalStore(
     subscribeToInstalledState,
     getInstalledSnapshot,
-    getServerInstalledSnapshot
+    getServerInstalledSnapshot,
   );
 
   const [deferredPrompt, setDeferredPrompt] =
@@ -130,13 +153,13 @@ export default function InstallPWA() {
 
     window.addEventListener(
       "beforeinstallprompt",
-      handleBeforeInstall
+      handleBeforeInstall,
     );
 
     return () => {
       window.removeEventListener(
         "beforeinstallprompt",
-        handleBeforeInstall
+        handleBeforeInstall,
       );
     };
   }, [platform, isInstalled]);
@@ -161,20 +184,20 @@ export default function InstallPWA() {
     }
   };
 
-  /* Installed */
-
-  if (isInstalled) return null;
-
   /* iOS */
 
   if (platform === "ios") {
     return (
       <IOSInstallPopup
-        isOpen={!isIOSPopupDismissed}
+        isOpen={!isInstalled && !isIOSPopupDismissed}
         onClose={() => setIsIOSPopupDismissed(true)}
       />
     );
   }
+
+  /* Other Installed Platforms */
+
+  if (isInstalled) return null;
 
   /* Android */
 
