@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 
 interface IOSInstallPopupProps {
@@ -7,11 +8,43 @@ interface IOSInstallPopupProps {
   onClose: () => void;
 }
 
+const subscribe = (callback: () => void) => {
+  const mediaQuery = window.matchMedia("(display-mode: standalone)");
+
+  mediaQuery.addEventListener("change", callback);
+  window.addEventListener("pageshow", callback);
+  window.addEventListener("focus", callback);
+
+  return () => {
+    mediaQuery.removeEventListener("change", callback);
+    window.removeEventListener("pageshow", callback);
+    window.removeEventListener("focus", callback);
+  };
+};
+
+const getSnapshot = () => {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
+
+  const isIOSStandalone =
+    "standalone" in navigator &&
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  return isStandalone || isIOSStandalone;
+};
+
+const getServerSnapshot = () => false;
+
 export default function IOSInstallPopup({
   isOpen,
   onClose,
 }: IOSInstallPopupProps) {
-  if (!isOpen) return null;
+  const isInstalled = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+
+  if (!isOpen || isInstalled) return null;
 
   return (
     <div
@@ -46,10 +79,7 @@ export default function IOSInstallPopup({
           />
         </div>
 
-        <h2
-          id="ios-install-title"
-          className="mb-2 text-xl font-bold"
-        >
+        <h2 id="ios-install-title" className="mb-2 text-xl font-bold">
           نصب اپلیکیشن روی آیفون
         </h2>
 
@@ -65,9 +95,7 @@ export default function IOSInstallPopup({
 
             <p>
               در مرورگر Safari، روی دکمه اشتراک‌گذاری
-              <span className="mx-1 font-bold text-blue-600">
-                Share
-              </span>
+              <span className="mx-1 font-bold text-blue-600">Share</span>
               بزنید.
             </p>
           </div>
@@ -93,9 +121,7 @@ export default function IOSInstallPopup({
 
             <p>
               در مرحله آخر روی
-              <span className="mx-1 font-bold text-gray-900">
-                Add
-              </span>
+              <span className="mx-1 font-bold text-gray-900">Add</span>
               بزنید تا اپلیکیشن به صفحه اصلی اضافه شود.
             </p>
           </div>

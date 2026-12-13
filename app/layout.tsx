@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   description: userInfo.description,
   keywords: `${userInfo.keywords}`,
-  applicationName: "mr ROBOT business-card",
+  applicationName: process.env.NEXT_PUBLIC_APP_NAME,
   appleWebApp: {
     capable: true,
     title: `${userInfo.tab_title}`,
