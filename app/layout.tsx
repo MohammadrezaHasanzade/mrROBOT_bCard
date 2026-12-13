@@ -32,6 +32,12 @@ const kenia = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
+  other: {
+    enamad: "45914137",
+    name: "enamad",
+    content: "45914137"
+  },
+
   title: {
     default: userInfo.tab_title,
     template: "%s | MR_ROBOT",
