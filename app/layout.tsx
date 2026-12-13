@@ -121,12 +121,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${vazirmatn.variable} ${kenia.variable} antialiased`}
     >
-      <body className="flex w-full h-screen flex-col select-none">
+      <body className="flex w-full min-h-screen h-screen max-h-screen flex-col select-none">
         <InstallPWA />
         <SpeedInsights />
         <Analytics />
         <JsonLd siteUrl={siteUrl} />
-        <main className="flex max-h-screen w-full flex-col overflow-hidden relative">
+        <main className="flex max-h-screen h-screen w-full flex-col overflow-hidden relative">
           <MatrixBackground className="absolute top-0 left-0 -z-40 brightness-75" />
           <Image
             src={userInfo.logoImg}
