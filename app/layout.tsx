@@ -123,8 +123,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex w-full h-screen flex-col select-none">
         <InstallPWA />
-
-        <main className="flex h-dvh w-full flex-col overflow-hidden relative">
+        <SpeedInsights />
+        <Analytics />
+        <JsonLd siteUrl={siteUrl} />
+        <main className="flex max-h-screen w-full flex-col overflow-hidden relative">
           <MatrixBackground className="absolute top-0 left-0 -z-40 brightness-75" />
           <Image
             src={userInfo.logoImg}
@@ -140,10 +142,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             overflow-x-hidden overflow-y-auto
             overscroll-y-contain scroll-smooth"
           >
-            <JsonLd siteUrl={siteUrl} />
             {children}
-            <SpeedInsights />
-            <Analytics />
           </section>
           <Navbar />
         </main>
