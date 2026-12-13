@@ -32,7 +32,6 @@ const kenia = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
-
   title: {
     default: userInfo.tab_title,
     template: "%s | MR_ROBOT",
@@ -109,7 +108,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
   maximumScale: 1,
   userScalable: false,
 };
@@ -122,9 +124,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${vazirmatn.variable} ${kenia.variable} antialiased`}
     >
-    <head>
-      <meta name="enamad" content="45602510" />
-    </head>
       <body className="flex w-full min-h-screen h-screen max-h-screen flex-col select-none">
         <InstallPWA />
         <SpeedInsights />
