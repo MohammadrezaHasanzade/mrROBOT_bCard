@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -18,19 +18,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${siteUrl}/services`,
+      url: `${siteUrl}/catalog`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${siteUrl}/portfolio`,
+      url: `${siteUrl}/notifications`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${siteUrl}/contact`,
+      url: `${siteUrl}/profile`,
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.7,

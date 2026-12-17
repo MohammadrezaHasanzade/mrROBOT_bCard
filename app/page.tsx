@@ -2,14 +2,13 @@ import { userInfo } from "@/config/conf";
 import DynamicText from "@/components/DynamicText/DynamicText";
 import Icon from "@/components/icon/logo";
 import Link from "next/link";
-import CopyLinkButton from "@/components/ui/CopyLinkButton";
-import LiquidGlass from "@/components/ui/LiquidGlass";
 import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
+import { SheenPillButton } from "@/components/ui/glassyBtn";
 
 export default function Page() {
   return (
-    <section className="w-full flex flex-col justify-start items-center gap-10">
+    <section className="w-full flex flex-col justify-start items-center gap-5">
       <div className="flex flex-col justify-center items-center gap-5">
         <Reveal delay={1000}>
           <TypingText
@@ -17,11 +16,13 @@ export default function Page() {
             deletingSpeed={50}
             holdDuration={10_000}
             typingSpeed={70}
-            className="font-semibold text-4xl shine-text text-center"
+            className={`font-semibold text-4xl text-center text-olive-50`}
           />
         </Reveal>
         <Reveal delay={2000}>
-          <p className=" text-xl shine-text-gold text-center">{userInfo.title_one}</p>
+          <p className=" text-xl shine-text-gold text-center">
+            {userInfo.title_one}
+          </p>
         </Reveal>
         <Reveal delay={3000}>
           <a
@@ -38,29 +39,61 @@ export default function Page() {
           <DynamicText data={userInfo.title_three} />
         </Reveal>
       </div>
-      <Reveal delay={5000}>
-        <LiquidGlass
-          theme="dark"
-          className=" py-2 px-4 transition-all duration-100 hover:scale-105 hover:animate-pulse"
+      <Reveal
+        delay={5000}
+        className="flex flex-col justify-start items-center gap-5"
+      >
+        <SheenPillButton
+          width={270}
+          height={50}
+          className="flex justify-center items-center bgshine"
         >
-          <div className="flex justify-center items-center gap-2">
-            <CopyLinkButton url={userInfo.map.src}>
-              <Icon src="/icons/location.svg" className="text-olive-200" />
-            </CopyLinkButton>
-            <Link
-              href="/about#location"
-              className="text-md text-wrap text-center"
-            >
-              <span className="text-olive-200">{userInfo.address}</span>
-            </Link>
+          <div className="flex justify-center items-center">
+            <span className="text-olive-200 text-sm font-bold ">
+              درخواست کارت ویزیت دیجیتال
+            </span>
+            <span className="grid place-items-center text-olive-100">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="size-7"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </span>
           </div>
-        </LiquidGlass>
+        </SheenPillButton>
+
+        <Link href={""} className="flex justify-center items-center gap-1">
+          <Icon
+            src="/icons/info.svg"
+            alt="info-icon"
+            width={17}
+            draggable={false}
+            className="text-gray-400"
+          />
+          <span className="text-gray-400 text-xs font-semibold">
+            درباره کارت ویزیت هوشمند{" "}
+          </span>
+        </Link>
       </Reveal>
-      <Reveal delay={6000}>
-        <DynamicText
-          data={userInfo.title_two}
-          className="text-lg shine-text-gold"
-        />
+      <Reveal delay={6000} className="w-full flex justify-around items-center gap-2 max-w-md mt-5" >
+        <Link href={""} className="flex justify-center items-center gap-1">
+          <Icon
+            src="/icons/image.svg"
+            alt="مشاهده نمونه ها"
+            width={17}
+            className="text-emerald-200/80 animate-pulse"
+          />
+          <span className="text-sm font-semibold text-emerald-200/80 animate-pulse">
+            مشاهده نمونه ها
+          </span>
+        </Link>
+        <Link href={"/about#cantact"} >
+          <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
+        </Link>
       </Reveal>
     </section>
   );

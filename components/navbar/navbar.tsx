@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 import Icon from "../icon/icon";
-import LiquidGlass from "../ui/LiquidGlass";
+import { SheenPillDiv } from "../ui/liquidGlassC";
 
 export default function Navbar() {
   const path = usePathname();
@@ -78,8 +78,8 @@ export default function Navbar() {
       aria-label="منوی اصلی"
       className="fixed bottom-0 left-0 z-40 w-full"
     >
-      <LiquidGlass theme="light" className="relative mx-auto w-full max-w-140">
-        <ul className="my-3 flex w-full items-center justify-around gap-3">
+      <SheenPillDiv  className="mx-auto w-full max-w-140">
+        <ul className=" flex w-full items-center justify-around gap-5">
           {routes.map((item) => {
             const isActive =
               path === item.href ||
@@ -114,7 +114,7 @@ export default function Navbar() {
             );
           })}
         </ul>
-      </LiquidGlass>
+      </SheenPillDiv>
     </nav>
   );
 }

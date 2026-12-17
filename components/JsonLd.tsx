@@ -1,4 +1,4 @@
-//# # this for seo & geo
+//! # this for seo & geo
 
 type JsonLdProps = {
   siteUrl: string;

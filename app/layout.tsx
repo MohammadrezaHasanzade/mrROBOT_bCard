@@ -21,7 +21,7 @@ const vazirmatn = localFont({
   preload: false,
 });
 
-const kenia = localFont({
+export const kenia = localFont({
   src: "../public/fonts/kenia/Kenia-Regular.ttf",
   variable: "--font-kenia",
   display: "swap",
@@ -83,9 +83,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
   },
 
   twitter: {

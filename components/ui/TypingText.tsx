@@ -76,7 +76,7 @@ export default function TypingText({
       {showCursor && (
         <span
           aria-hidden="true"
-          className="ms-3 inline-block animate-pulse w-2 bg-white h-10 rounded-2xl"
+          className="ms-3 inline-block blinking w-2 bg-white h-10 "
         ></span>
       )}
     </div>

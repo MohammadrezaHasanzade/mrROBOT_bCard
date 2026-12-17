@@ -8,7 +8,7 @@ export default function ContactUs() {
   return (
     <div className="w-full flex flex-col justify-center items-center gap-5 mt-5">
       <div className="flex flex-col justify-center items-center gap-3 w-full">
-        <h3 className="text-gray-200 font-semibold">
+        <h3 className="text-gray-200 font-semibold" id="cantact">
           آقای ربات در سوشیال مدیا
         </h3>
 
