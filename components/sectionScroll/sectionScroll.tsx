@@ -119,17 +119,17 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
                   {section.title}
                 </div>
 
-                <span
-                  dir="ltr"
-                  className="text-xs text-white/60 bg-black py-1 px-2 rounded-2xl border border-white/20"
-                >
-                  {index + 1} / {sectionCount}
-                </span>
+                {sectionCount > 1 && (
+                  <span
+                    dir="ltr"
+                    className="text-xs text-white/60 bg-black py-1 px-2 rounded-2xl border border-white/20"
+                  >
+                    {index + 1} / {sectionCount}
+                  </span>
+                )}
               </div>
 
-              <div className="mt-1 text-white/80">
-                {section.description}
-              </div>
+              <div className="mt-1 text-white/80">{section.description}</div>
             </div>
           </section>
         ))}

@@ -48,7 +48,7 @@ export default function Page() {
           height={50}
           className="flex justify-center items-center bgshine"
         >
-          <div className="flex justify-center items-center">
+          <Link href="/" className="flex justify-center items-center">
             <span className="text-olive-200 text-sm font-bold ">
               درخواست کارت ویزیت دیجیتال
             </span>
@@ -63,10 +63,10 @@ export default function Page() {
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </span>
-          </div>
+          </Link>
         </SheenPillButton>
 
-        <Link href={""} className="flex justify-center items-center gap-1">
+        <Link href="" className="flex justify-center items-center gap-1">
           <Icon
             src="/icons/info.svg"
             alt="info-icon"
@@ -79,8 +79,11 @@ export default function Page() {
           </span>
         </Link>
       </Reveal>
-      <Reveal delay={6000} className="w-full flex justify-around items-center gap-2 max-w-md mt-5" >
-        <Link href={""} className="flex justify-center items-center gap-1">
+      <Reveal
+        delay={6000}
+        className="w-full flex justify-around items-center gap-2 max-w-md mt-5"
+      >
+        <Link href="/catalog" className="flex justify-center items-center gap-1">
           <Icon
             src="/icons/image.svg"
             alt="مشاهده نمونه ها"
@@ -91,7 +94,7 @@ export default function Page() {
             مشاهده نمونه ها
           </span>
         </Link>
-        <Link href={"/about#cantact"} >
+        <Link href="/about#cantact">
           <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
         </Link>
       </Reveal>

@@ -32,11 +32,13 @@ export default function PhoneMockup({
         ${className}
       `}
       style={{
-        width: "min(96vw, 58dvh)",
+        width: "98%",
+        maxWidth: "100%",
         aspectRatio: "430 / 385",
       }}
     >
       {/* Screen Background */}
+
       <div
         className="
           absolute
@@ -49,6 +51,7 @@ export default function PhoneMockup({
       />
 
       {/* Screen Content */}
+
       {imageLoaded && !imageError && (
         <div
           className="
@@ -59,19 +62,18 @@ export default function PhoneMockup({
             rounded-t-[10%]
           "
         >
-          <PhoneScreen>
-            {children}
-          </PhoneScreen>
+          <PhoneScreen>{children}</PhoneScreen>
         </div>
       )}
 
       {/* Phone Frame */}
+
       <Image
         key={retryCount}
         src="/images/phone-frame.png"
         alt="قاب گوشی"
         fill
-        sizes="96vw"
+        sizes="98vw"
         loading="lazy"
         decoding="async"
         draggable={false}
@@ -91,6 +93,7 @@ export default function PhoneMockup({
       />
 
       {/* Image Error */}
+
       {imageError && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3">
           <p className="text-sm text-red-500">

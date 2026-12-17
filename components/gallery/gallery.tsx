@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   useRef,
   useState,
+  useEffect,
   type PointerEvent,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
+
+import { createPortal } from "react-dom";
+
 import LiquidGlass from "../ui/LiquidGlass";
-import Link from "next/link";
 
 export type GalleryImage = {
   title: string;
@@ -17,118 +20,140 @@ export type GalleryImage = {
   alt: string;
 };
 
-interface GalleryProps {
+export type GalleryItem = {
+  id: string;
+  title: string;
+  description?: string;
+  cover?: string;
   images: GalleryImage[];
+  href?: string;
+};
+
+interface GalleryProps {
+  items: GalleryItem[];
   className?: string;
 }
 
-export default function Gallery({ images, className = "" }: GalleryProps) {
+export default function Gallery({ items, className = "" }: GalleryProps) {
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const pointerStartX = useRef(0);
   const pointerStartY = useRef(0);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isLongPress = useRef(false);
-  const moved = useRef(false);
-  const suppressClick = useRef(false);
+  const activePointerId = useRef<number | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const imageCount = images.length;
-  const activeImage = images[activeIndex];
+  useEffect(() => {
+    if (!isFullscreen) return;
 
-  if (imageCount === 0) return null;
+    const previousOverflow = document.body.style.overflow;
 
-  const clearHoldTimer = () => {
-    if (holdTimer.current) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen]);
+
+  const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
+
+  const galleryImages = selectedItem?.images ?? [];
+  const imageCount = galleryImages.length;
+  const activeImage = galleryImages[activeIndex];
+
+  if (items.length === 0) return null;
+
+  const openItem = (item: GalleryItem) => {
+    setActiveIndex(0);
+    setSelectedItemId(item.id);
+  };
+
+  const goBack = () => {
+    activePointerId.current = null;
+    setSelectedItemId(null);
+    setActiveIndex(0);
   };
 
   const goToNext = () => {
+    if (imageCount < 2) return;
+
     setActiveIndex((current) => (current + 1) % imageCount);
   };
 
   const goToPrevious = () => {
+    if (imageCount < 2) return;
+
     setActiveIndex((current) => (current - 1 + imageCount) % imageCount);
   };
 
   const goToIndex = (index: number) => {
+    if (index < 0 || index >= imageCount) return;
+
     setActiveIndex(index);
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) return;
+  // Swipe
 
-    event.currentTarget.setPointerCapture(event.pointerId);
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || imageCount < 2) return;
+
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    if (event.target instanceof Element && event.target.closest("button, a")) {
+      return;
+    }
 
     pointerStartX.current = event.clientX;
     pointerStartY.current = event.clientY;
+    activePointerId.current = event.pointerId;
 
-    isLongPress.current = false;
-    moved.current = false;
-    suppressClick.current = false;
-
-    holdTimer.current = setTimeout(() => {
-      isLongPress.current = true;
-      suppressClick.current = true;
-      goToNext();
-    }, 550);
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const deltaX = Math.abs(event.clientX - pointerStartX.current);
-    const deltaY = Math.abs(event.clientY - pointerStartY.current);
-
-    if (deltaX > 10 || deltaY > 10) {
-      clearHoldTimer();
-    }
-
-    if (deltaX > 50) {
-      moved.current = true;
-    }
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    clearHoldTimer();
-
-    if (isLongPress.current) return;
+    if (activePointerId.current !== event.pointerId) return;
 
     const deltaX = event.clientX - pointerStartX.current;
+    const deltaY = event.clientY - pointerStartY.current;
 
-    if (Math.abs(deltaX) > 50) {
-      suppressClick.current = true;
+    activePointerId.current = null;
 
-      if (deltaX < 0) {
-        goToNext();
-      } else {
-        goToPrevious();
-      }
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) {
+      return;
+    }
+
+    if (deltaX < 0) {
+      goToNext();
+    } else {
+      goToPrevious();
     }
   };
 
   const handlePointerCancel = () => {
-    clearHoldTimer();
-    isLongPress.current = false;
+    activePointerId.current = null;
   };
 
-  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (suppressClick.current || moved.current) {
-      suppressClick.current = false;
-      moved.current = false;
+  // Keyboard
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+
+      if (isFullscreen) {
+        setIsFullscreen(false);
+      } else if (selectedItem) {
+        goBack();
+      }
+
       return;
     }
 
-    const { left, width } = event.currentTarget.getBoundingClientRect();
-    const clickPosition = event.clientX - left;
+    if (!selectedItem) return;
 
-    if (clickPosition < width / 2) {
-      goToPrevious();
-    } else {
-      goToNext();
+    if (event.target instanceof Element && event.target.closest("button, a")) {
+      return;
     }
-  };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
       goToPrevious();
@@ -140,173 +165,391 @@ export default function Gallery({ images, className = "" }: GalleryProps) {
     }
   };
 
-  return (
+  const galleryView = (
     <LiquidGlass
       theme="dark"
-      className="py-4 px-6 mx-auto w-full max-w-80 h-11/12 mt-8"
+      className={
+        isFullscreen
+          ? "m-0 h-full w-full max-w-none rounded-none px-4 py-4"
+          : "mx-auto mt-8 h-11/12 w-full max-w-80 px-4 py-4"
+      }
     >
       <div
-        className={`relative mx-auto size-full ${className}`}
+        className={`relative mx-auto flex size-full min-h-0 flex-col ${className}`}
         onKeyDown={handleKeyDown}
         tabIndex={0}
         role="region"
         aria-label="گالری تصاویر"
       >
-        <h2 className="text-2xl font-black shine-text absolute top-1 right-1/2 translate-x-1/2 z-10">
-          {activeImage.title}
-        </h2>
-        {/* Gallery */}
-        <div
-          className="
-          relative aspect-4/6 w-full
-          overflow-hidden rounded-2xl
-          select-none
-          touch-pan-y
-        "
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          onLostPointerCapture={handlePointerCancel}
-          onClick={handleClick}
-        >
-          {/* Active Image */}
-          <Image
-            key={activeImage.src}
-            src={activeImage.src}
-            alt={activeImage.alt}
-            fill
-            sizes="(max-width: 448px) 100vw, 448px"
-            draggable={false}
-            className="pointer-events-none object-cover"
-          />
-
-          {/* Image Counter */}
-          <div
+        <div className="mb-3 flex shrink-0 items-center justify-end">
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((current) => !current)}
+            aria-label={isFullscreen ? "خروج از تمام‌صفحه" : "نمایش تمام‌صفحه"}
             className="
-            absolute right-3 top-3 z-10
-            rounded-full bg-black/20
-            px-3 py-1
-            text-xs text-white
-            backdrop-blur-md
-          "
-            dir="ltr"
+      flex items-center gap-2
+      rounded-xl border border-white/10
+      bg-white/10 px-3 py-2
+      text-sm font-medium text-white
+      backdrop-blur-md
+      transition hover:bg-white/20
+      active:scale-95
+    "
           >
-            {activeIndex + 1} / {imageCount}
-          </div>
-
-          {/* Navigation Buttons */}
-          {imageCount > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  goToPrevious();
-                }}
-                aria-label="عکس قبلی"
-                className="
-                absolute left-1 top-2/3 z-20
-                -translate-y-1/3
-                grid size-10 place-items-center
-                rounded-full
-                 bg-white/20 text-white
-                backdrop-blur-md
-                transition-colors
-                hover:bg-black/10
-                focus-visible:outline-2
-                focus-visible:outline-white
-              "
-              >
+            {isFullscreen ? (
+              <>
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="size-10"
+                  className="size-5"
                 >
-                  <path d="m15 18-6-6 6-6" />
+                  <path d="M8 3v5H3M16 3v5h5M8 21v-5H3m13 5v-5h5" />
                 </svg>
-              </button>
+                خروج از تمام‌صفحه
+              </>
+            ) : (
+              <>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="size-5"
+                >
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" />
+                </svg>
+                نمایش تمام‌صفحه
+              </>
+            )}
+          </button>
+        </div>
+        {!selectedItem ? (
+          <>
+            {/* List Header */}
+
+            <div className="shrink-0 text-center">
+              <h2 className="text-2xl font-black shine-text">گالری تصاویر</h2>
+
+              <p className="mt-2 text-sm text-white/60">
+                برای مشاهده تصاویر، یک دسته را انتخاب کنید.
+              </p>
+            </div>
+
+            {/* Items List */}
+
+            <div className="mt-5 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pr-1">
+              {items.map((item) => {
+                const cover = item.cover ?? item.images[0]?.src;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openItem(item)}
+                    className="
+                      flex w-full shrink-0 items-center gap-3
+                      rounded-2xl border border-white/10
+                      bg-white/5 p-3 text-right
+                      transition
+                      hover:border-white/20 hover:bg-white/10
+                      active:scale-[0.98]
+                      focus-visible:outline-2
+                      focus-visible:outline-white
+                    "
+                  >
+                    {/* Cover */}
+
+                    <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                      {cover ? (
+                        <Image
+                          src={cover}
+                          alt={item.title}
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="grid size-full place-items-center text-white/40">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            className="size-8"
+                          >
+                            <rect x="3" y="3" width="18" height="18" rx="3" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="m21 15-5-5L5 21" />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Information */}
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-base font-bold text-white">
+                        {item.title}
+                      </h3>
+
+                      <p className="mt-1 truncate text-xs text-white/50">
+                        {item.description ?? `${item.images.length} تصویر`}
+                      </p>
+                    </div>
+
+                    {/* Arrow */}
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="size-5 shrink-0 text-white/50"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Gallery Header */}
+
+            <div className="relative mb-4 flex shrink-0 items-center justify-center">
+              <h2 className="truncate px-20 text-xl font-black shine-text">
+                {selectedItem.title}
+              </h2>
 
               <button
                 type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  goToNext();
-                }}
-                aria-label="عکس بعدی"
+                onClick={goBack}
                 className="
-                absolute right-1 top-2/3 z-20
-                -translate-y-1/3
-                grid size-10 place-items-center
-                rounded-full
-                bg-white/20 text-white
-                backdrop-blur-md
-                transition-colors
-                hover:bg-black/10
-                focus-visible:outline-2
-                focus-visible:outline-white
-              "
+                  absolute right-0
+                  flex items-center gap-1
+                  rounded-lg bg-white/10
+                  px-3 py-2 text-sm text-white
+                  transition hover:bg-white/20
+                  active:scale-95
+                "
+                aria-label="بازگشت به فهرست"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="size-10"
+                  className="size-4"
                 >
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </button>
-            </>
-          )}
+            </div>
 
-          {/* Screen Reader Status */}
-          <span className="sr-only" aria-live="polite">
-            تصویر {activeIndex + 1} از {imageCount}
-          </span>
-        </div>
+            {/* Gallery */}
 
-        {/* Pagination */}
-        {imageCount > 1 && (
-          <div
-            className="mt-4 flex items-center justify-center gap-2"
-            dir="ltr"
-          >
-            {images.map((image, index) => (
-              <button
-                key={`${image.src}-${index}`}
-                type="button"
-                onClick={() => goToIndex(index)}
-                aria-label={`نمایش تصویر ${index + 1}`}
-                aria-current={activeIndex === index ? "true" : undefined}
-                className={`
-                h-1.5 rounded-full
-                transition-all duration-300
-                ${
-                  activeIndex === index
-                    ? "w-7 bg-blue-500"
-                    : "w-1.5 bg-neutral-400/50 hover:bg-neutral-400"
-                }
-              `}
-              />
-            ))}
-          </div>
+            {activeImage ? (
+              <>
+                <div
+                  className="
+                    relative aspect-4/6 w-full
+                    overflow-hidden rounded-2xl
+                    select-none touch-pan-y
+                  "
+                  onPointerDown={handlePointerDown}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={handlePointerCancel}
+                  onLostPointerCapture={handlePointerCancel}
+                >
+                  {/* Active Image */}
+
+                  <Image
+                    key={activeImage.src}
+                    src={activeImage.src}
+                    alt={activeImage.alt}
+                    fill
+                    sizes="(max-width: 448px) 80vw, 320px"
+                    draggable={false}
+                    className="pointer-events-none object-cover"
+                  />
+
+                  {/* Image Title */}
+
+                  {activeImage.title && (
+                    <div
+                      className="
+                      absolute bottom-3 left-1/2 z-10
+                      -translate-x-1/2
+                      rounded-full bg-black/40
+                      px-4 py-2 text-sm font-bold text-white
+                      backdrop-blur-md
+                    "
+                    >
+                      {activeImage.title}
+                    </div>
+                  )}
+
+                  {/* Image Counter */}
+
+                  {imageCount > 1 && (
+                    <div
+                      className="
+                      absolute right-3 top-3 z-10
+                      rounded-full bg-black/20
+                      px-3 py-1 text-xs text-white
+                      backdrop-blur-md
+                    "
+                      dir="ltr"
+                    >
+                      {activeIndex + 1} / {imageCount}
+                    </div>
+                  )}
+
+                  {/* Previous Button */}
+
+                  {imageCount > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={goToPrevious}
+                        aria-label="عکس قبلی"
+                        className="
+                          absolute left-1 top-2/3 z-20
+                          grid size-10 -translate-y-1/3
+                          place-items-center
+                          rounded-full bg-white/20 text-white
+                          backdrop-blur-md transition-colors
+                          hover:bg-black/10
+                          focus-visible:outline-2
+                          focus-visible:outline-white
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          className="size-10"
+                        >
+                          <path d="m15 18-6-6 6-6" />
+                        </svg>
+                      </button>
+
+                      {/* Next Button */}
+
+                      <button
+                        type="button"
+                        onClick={goToNext}
+                        aria-label="عکس بعدی"
+                        className="
+                          absolute right-1 top-2/3 z-20
+                          grid size-10 -translate-y-1/3
+                          place-items-center
+                          rounded-full bg-white/20 text-white
+                          backdrop-blur-md transition-colors
+                          hover:bg-black/10
+                          focus-visible:outline-2
+                          focus-visible:outline-white
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          className="size-10"
+                        >
+                          <path d="m9 18 6-6-6-6" />
+                        </svg>
+                      </button>
+                    </>
+                  )}
+
+                  {/* Screen Reader Status */}
+
+                  <span className="sr-only" aria-live="polite">
+                    تصویر {activeIndex + 1} از {imageCount}
+                  </span>
+                </div>
+
+                {/* Pagination */}
+
+                {imageCount > 1 && (
+                  <div
+                    className="mt-4 flex shrink-0 items-center justify-center gap-2"
+                    dir="ltr"
+                  >
+                    {galleryImages.map((image, index) => (
+                      <button
+                        key={`${image.src}-${index}`}
+                        type="button"
+                        onClick={() => goToIndex(index)}
+                        aria-label={`نمایش تصویر ${index + 1}`}
+                        aria-current={
+                          activeIndex === index ? "true" : undefined
+                        }
+                        className={`
+                          h-1.5 rounded-full
+                          transition-all duration-300
+                          ${
+                            activeIndex === index
+                              ? "w-7 bg-blue-500"
+                              : "w-1.5 bg-neutral-400/50 hover:bg-neutral-400"
+                          }
+                        `}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Optional Link */}
+
+                {selectedItem.href && (
+                  <Link
+                    href={selectedItem.href}
+                    className="
+                      mt-4 self-start rounded-md
+                      bg-emerald-500/80 px-5 py-2
+                      text-lg font-bold text-white/90
+                      transition hover:bg-emerald-400
+                      active:scale-[0.99]
+                    "
+                  >
+                    خرید
+                  </Link>
+                )}
+              </>
+            ) : (
+              <div className="flex flex-1 items-center justify-center text-sm text-white/60">
+                تصویری برای این دسته ثبت نشده است.
+              </div>
+            )}
+          </>
         )}
-        <Link
-          href={""}
-          className="absolute bottom-5 left-3 py-2 px-5 rounded-md
-        bg-emerald-500/80
-        text-2xl font-bold text-white/80
-        transition hover:bg-emerald-400
-        active:scale-[0.99]
-        disabled:cursor-not-allowed
-        disabled:opacity-50"
-        >
-          مشاهده
-        </Link>
       </div>
     </LiquidGlass>
   );
+
+return isFullscreen
+  ? createPortal(
+      <div
+        dir="rtl"
+        className="
+          fixed inset-0 z-10000
+          h-dvh w-screen
+          overflow-hidden
+          bg-neutral-950
+          p-3
+          pt-[max(0.75rem,env(safe-area-inset-top))]
+          pb-[max(0.75rem,env(safe-area-inset-bottom))]
+        "
+      >
+        {galleryView}
+      </div>,
+      document.body,
+    )
+  : galleryView;
 }
