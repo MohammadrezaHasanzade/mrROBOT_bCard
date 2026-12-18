@@ -11,6 +11,7 @@ const galleryItems: GalleryItem[] = [
     title: "کارت ویزیت طرح پایه",
     description: "مشاهده نمونه کارت ویزیت دیجیتال طرح پایه",
     cover: "/images/gallery/bcard1/img1.jpg",
+    href: "/aaa",
     images: [
       {
         title: "",
@@ -34,6 +35,7 @@ const galleryItems: GalleryItem[] = [
     title: "وب سایت",
     description: "مشاهده نمونه‌کارهای طراحی وبسایت",
     cover: "/images/gallery/website/web1.png",
+    href: "/bbb",
     images: [
       {
         title: "",
@@ -52,6 +54,7 @@ const galleryItems: GalleryItem[] = [
     title: "ایجنت هوش مصنوعی",
     description: "مشاهده نمونه‌کارهای ساخت ایجنت هوش مصنوعی",
     cover: "/images/gallery/agent/agent1.png",
+    href: "/ccc",
     images: [
       {
         title: "",
@@ -72,6 +75,55 @@ const galleryItems: GalleryItem[] = [
         title: "",
         src: "/images/gallery/agent/agent4.png",
         alt: "نمونه‌کارهای ساخت ایجنت",
+      },
+    ],
+  },
+   {
+    id: "QR-codeStand",
+    title: "استندهای QR Code و NFC",
+    description: "مشاهده نمونه استندها",
+    cover: "/images/gallery/QRStand/stand1.jpg",
+    href: "/ddd",
+    images: [
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand1.jpg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand2.png",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand3.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand4.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand5.png",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand6.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand7.webp",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        title: "",
+        src: "/images/gallery/QRStand/stand8.webp",
+        alt: "نمونه استند کیوآرکد",
       },
     ],
   },
@@ -103,7 +155,7 @@ const sections: SectionProps[] = [
 export default function Catalog() {
   return (
     <section className="size-full">
-      <Reveal delay={1000}>
+      <Reveal delay={1000} className="size-full">
         <SectionsScroll sectionData={sections} />
       </Reveal>
     </section>

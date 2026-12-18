@@ -32,8 +32,8 @@ export default function PhoneMockup({
         ${className}
       `}
       style={{
-        width: "98%",
-        maxWidth: "100%",
+        width: "110%",
+        // maxWidth: "100%",
         aspectRatio: "430 / 385",
       }}
     >
@@ -73,7 +73,7 @@ export default function PhoneMockup({
         src="/images/phone-frame.png"
         alt="قاب گوشی"
         fill
-        sizes="98vw"
+        sizes="(max-width: 640px) 98vw, (max-width: 1024px) 70vw, 600px"
         loading="lazy"
         decoding="async"
         draggable={false}

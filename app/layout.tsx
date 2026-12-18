@@ -9,6 +9,9 @@ import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground"
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import JsonLd from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
+import InternetStatus from "@/components/system/InternetStatus";
+import BatteryWarning from "@/components/system/BatteryWarning";
+import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
   other: {
     enamad: "45914137",
     name: "enamad",
-    content: "45914137"
+    content: "45914137",
   },
 
   title: {
@@ -155,6 +158,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </section>
           <Navbar />
         </main>
+        <InternetStatus />
+        <BatteryWarning />
+
+        <VpnProxyMonitor />
       </body>
     </html>
   );

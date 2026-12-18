@@ -36,7 +36,7 @@ export const SheenPillDiv = forwardRef<
     {
       children,
       className,
-      width = 340,
+      width = 380,
       height = 60,
       highlight = 15,
       style,

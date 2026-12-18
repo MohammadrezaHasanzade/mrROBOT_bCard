@@ -76,9 +76,9 @@ export default function Navbar() {
   return (
     <nav
       aria-label="منوی اصلی"
-      className="fixed bottom-0 left-0 z-40 w-full"
+      className="fixed bottom-1 left-0 z-40 w-full"
     >
-      <SheenPillDiv  className="mx-auto w-full max-w-140">
+      <SheenPillDiv  className="mx-auto w-full md:max-w-120">
         <ul className=" flex w-full items-center justify-around gap-5">
           {routes.map((item) => {
             const isActive =

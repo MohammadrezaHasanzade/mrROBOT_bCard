@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface PhoneScreenProps {
   children: ReactNode;
@@ -33,10 +28,7 @@ export default function PhoneScreen({
 
       if (!width || !height) return;
 
-      const nextScale = Math.min(
-        width / designWidth,
-        height / designHeight,
-      );
+      const nextScale = Math.min(width / designWidth, height / designHeight);
 
       setScale(Number(nextScale.toFixed(4)));
     });
@@ -49,13 +41,14 @@ export default function PhoneScreen({
   return (
     <div
       ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`}
+      className={`relative size-full overflow-hidden flex h-full min-h-0 w-full flex-col ${className}`}
     >
       <div
         className="
           absolute left-1/2 top-1/2
           flex flex-col
           overflow-hidden
+          h-full min-h-0 w-full flex-1
         "
         style={{
           width: designWidth,
