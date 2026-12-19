@@ -65,10 +65,10 @@ export default function AddContactButton({
       >
         <Icon
           src="/icons/person_add.svg"
-          className="text-green-300 flex justify-center items-center"
+          className="text-green-100/70 flex justify-center items-center"
         />
-        <span className=" text-green-300 text-md font-bold flex justify-center items-center">
-          ذخیره
+        <span className=" text-green-100/70 text-sm font-bold flex justify-center items-center">
+          فراموشم نکن
         </span>
       </RgbSheenPillButton>
 

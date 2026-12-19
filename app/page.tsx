@@ -1,11 +1,11 @@
 import { userInfo } from "@/config/conf";
 import DynamicText from "@/components/DynamicText/DynamicText";
-import Icon from "@/components/icon/logo";
 import Link from "next/link";
 import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
 import { SheenPillButton } from "@/components/ui/glassyBtn";
 import AddContactButton from "@/components/ui/AddContactButton";
+import Icon from "@/components/icon/icon";
 
 export default function Page() {
   return (
@@ -33,7 +33,7 @@ export default function Page() {
             <span className="tracking-widest shine-text text-2xl font-bold">
               {userInfo.phone}
             </span>
-            <Icon src="/icons/phone.svg" alt="Phone" height={5} width={20} />
+            <Icon src="/icons/phone.svg" className="text-white/80" />
           </a>
         </Reveal>
         <Reveal delay={2500}>
@@ -49,7 +49,7 @@ export default function Page() {
           height={50}
           className="flex justify-center items-center bgshine"
         >
-          <Link href="/" className="flex justify-center items-center">
+          <Link href="/cart" className="flex justify-center items-center">
             <span className="text-olive-200 text-sm font-bold ">
               درخواست کارت ویزیت دیجیتال
             </span>
@@ -73,9 +73,6 @@ export default function Page() {
         >
           <Icon
             src="/icons/info.svg"
-            alt="info-icon"
-            width={17}
-            draggable={false}
             className="text-gray-400"
           />
           <span className="text-gray-400 text-xs font-semibold">
@@ -93,8 +90,6 @@ export default function Page() {
         >
           <Icon
             src="/icons/image.svg"
-            alt="مشاهده نمونه ها"
-            width={17}
             className="text-emerald-200/80 animate-pulse"
           />
           <span className="text-sm font-semibold text-emerald-200/80 animate-pulse">

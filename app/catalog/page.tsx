@@ -12,7 +12,7 @@ const galleryItems: GalleryItem[] = [
     title: "کارت ویزیت طرح پایه",
     description: "مشاهده نمونه کارت ویزیت دیجیتال طرح پایه",
     cover: "/images/gallery/bcard1/img1.jpg",
-    href: "/aaa",
+    href: "/cart",
     images: [
       {
         title: "",
@@ -36,7 +36,7 @@ const galleryItems: GalleryItem[] = [
     title: "وب سایت",
     description: "مشاهده نمونه‌کارهای طراحی وبسایت",
     cover: "/images/gallery/website/web1.png",
-    href: "/bbb",
+    href: "/cart",
     images: [
       {
         title: "",
@@ -55,7 +55,7 @@ const galleryItems: GalleryItem[] = [
     title: "ایجنت هوش مصنوعی",
     description: "مشاهده نمونه‌کارهای ساخت ایجنت هوش مصنوعی",
     cover: "/images/gallery/agent/agent1.png",
-    href: "/ccc",
+    href: "/cart",
     images: [
       {
         title: "",
@@ -84,7 +84,7 @@ const galleryItems: GalleryItem[] = [
     title: "استندهای QR Code و NFC",
     description: "مشاهده نمونه استندها",
     cover: "/images/gallery/QRStand/stand1.jpg",
-    href: "/ddd",
+    href: "/cart",
     images: [
       {
         title: "",
