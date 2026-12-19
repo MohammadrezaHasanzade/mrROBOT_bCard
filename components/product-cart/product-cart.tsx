@@ -37,7 +37,7 @@ export default function ProductCart() {
   return (
     <LiquidGlass theme="dark" className="max-w-md p-4 mx-auto flex flex-col justify-start items-center gap-5">
       <div className="size-full text-justify font-semibold flex flex-col justify-start items-start gap-1 text-white/80">
-        <button onClick={handleBack} className="text-white/30">
+        <button onClick={handleBack} className="text-white/30 self-end">
             <Icon src="/icons/back.svg" />
         </button>
         <h3>از اینکه مسترربات را انتخاب کردید سپاسگذاریم</h3>

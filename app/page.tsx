@@ -102,7 +102,7 @@ export default function Page() {
       </Reveal>
       <Reveal
         delay={4000}
-        className="w-full flex justify-around items-center gap-2 max-w-md mt-5"
+        className="w-full flex justify-around items-center gap-2 max-w-md my-3"
       >
         <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" />
       </Reveal>

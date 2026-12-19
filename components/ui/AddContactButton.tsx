@@ -52,7 +52,7 @@ export default function AddContactButton({
   };
 
   return (
-    <div>
+    <div className="w-full flex flex-col justify-center items-center gap-2">
       <RgbSheenPillButton
         type="button"
         onClick={handleAddContact}
