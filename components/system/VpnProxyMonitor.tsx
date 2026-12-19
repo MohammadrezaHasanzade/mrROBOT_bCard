@@ -56,30 +56,35 @@ export default function VpnProxyMonitor() {
   }, []);
 
   useEffect(() => {
-    checkVPN();
+  const initialCheck = window.setTimeout(() => {
+    void checkVPN();
+  }, 0);
 
-    const interval = setInterval(checkVPN, 10 * 60 * 1000);
+  const interval = window.setInterval(() => {
+    void checkVPN();
+  }, 10 * 60 * 1000);
 
-    const handleVisibility = () => {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - lastCheck.current > 30 * 1000
-      ) {
-        checkVPN();
-      }
-    };
+  const handleVisibility = () => {
+    if (
+      document.visibilityState === "visible" &&
+      Date.now() - lastCheck.current > 30 * 1000
+    ) {
+      void checkVPN();
+    }
+  };
 
-    document.addEventListener("visibilitychange", handleVisibility);
+  document.addEventListener("visibilitychange", handleVisibility);
 
-    return () => {
-      clearInterval(interval);
+  return () => {
+    window.clearTimeout(initialCheck);
+    window.clearInterval(interval);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibility,
-      );
-    };
-  }, [checkVPN]);
+    document.removeEventListener(
+      "visibilitychange",
+      handleVisibility,
+    );
+  };
+}, [checkVPN]);
 
   return <VpnProxyWarning status={status} />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import Icon from "../icon/icon";
 
 type NetworkStatus = "normal" | "weak" | "offline";
 
@@ -13,6 +14,7 @@ interface NetworkInformation extends EventTarget {
 interface NavigatorWithConnection extends Navigator {
   connection?: NetworkInformation;
 }
+
 
 export default function InternetStatus() {
   const [notice, setNotice] = useState<NetworkStatus | null>(null);
@@ -186,15 +188,21 @@ export default function InternetStatus() {
   if (!notice) return null;
 
   const messages: Record<NetworkStatus, string> = {
-    normal: "وضعیت اینترنت نرمال شد",
+    normal:  "وضعیت اینترنت نرمال شد",
     weak: "اینترنت شما ضعیف است",
-    offline: "اینترنت شما قطع می‌باشد",
+    offline:  "اینترنت شما قطع می‌باشد",
   };
 
+  const messageIcons : Record<NetworkStatus, ReactNode>={
+    normal: <Icon src="/icons/wifi.svg" />,
+    weak: <Icon src="/icons/wifi_alert.svg" />,
+    offline: <Icon src="/icons/wifi_off.svg"/>
+  }
+
   const styles: Record<NetworkStatus, string> = {
-    normal: "border-emerald-500 bg-emerald-200/80 text-emerald-800",
-    weak: "border-amber-500 bg-amber-200/80 text-amber-800",
-    offline: "border-red-500 bg-red-200/80 text-red-900",
+    normal: "border-emerald-500 bg-emerald-100/40 text-emerald-950",
+    weak: "border-amber-500 bg-amber-100/40 text-amber-950",
+    offline: "border-red-500 bg-red-100/40 text-red-950",
   };
 
   return (
@@ -202,17 +210,18 @@ export default function InternetStatus() {
       role="status"
       aria-live="polite"
       className={`
-        fixed top-5 left-1/2 z-10001
+        fixed top-3 left-1/2 z-10001
         w-max max-w-[calc(100vw-2rem)]
         -translate-x-1/2
-        rounded-lg border
-        px-5 py-3
+        rounded-md border
+        px-5 py-3 flex justify-center items-center gap-2
         text-sm font-bold
-        shadow-2xl backdrop-blur-xl
+        shadow-2xl backdrop-blur-xs
         ${styles[notice]}
       `}
     >
-      {messages[notice]}
+      <p>{messages[notice]}</p>
+      <span className="w-8 h-full">{messageIcons[notice]}</span>
     </div>
   );
 }

@@ -65,7 +65,7 @@ export default function ContactUs() {
           url={userInfo.map.src}
           className="text-olive-200 w-full flex justify-center items-center"
         >
-          <Icon src="/icons/location.svg" />
+          <Icon src="/icons/location.svg"/>
           <p className="text-sm font-bold text-wrap text-center">
             {userInfo.address}
           </p>

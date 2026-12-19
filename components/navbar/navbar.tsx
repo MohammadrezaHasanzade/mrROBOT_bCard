@@ -76,10 +76,10 @@ export default function Navbar() {
   return (
     <nav
       aria-label="منوی اصلی"
-      className="fixed bottom-1 left-0 z-40 w-full"
+      className="fixed bottom-1 left-1/2 -translate-x-1/2 z-40 w-fit"
     >
       <SheenPillDiv  className="mx-auto w-full md:max-w-120">
-        <ul className=" flex w-full items-center justify-around gap-5">
+        <ul className="size-full flex items-center justify-around gap-5">
           {routes.map((item) => {
             const isActive =
               path === item.href ||
@@ -94,7 +94,7 @@ export default function Navbar() {
                   aria-current={isActive ? "page" : undefined}
                   className="
                     flex items-center justify-center
-                    rounded-xl p-2
+                    p-2 
                   "
                 >
                   <Icon

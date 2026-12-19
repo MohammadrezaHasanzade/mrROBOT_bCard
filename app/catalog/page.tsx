@@ -4,6 +4,7 @@ import SectionsScroll, {
 } from "@/components/sectionScroll/sectionScroll";
 import Reveal from "@/components/ui/Reveal";
 import Gallery, { type GalleryItem } from "@/components/gallery/gallery";
+import BCardText from "@/components/bCard/bCardText";
 
 const galleryItems: GalleryItem[] = [
   {
@@ -78,7 +79,7 @@ const galleryItems: GalleryItem[] = [
       },
     ],
   },
-   {
+  {
     id: "QR-codeStand",
     title: "استندهای QR Code و NFC",
     description: "مشاهده نمونه استندها",
@@ -129,7 +130,6 @@ const galleryItems: GalleryItem[] = [
   },
 ];
 
-
 const sections: SectionProps[] = [
   {
     id: "gallery",
@@ -138,6 +138,15 @@ const sections: SectionProps[] = [
       <PhoneMockup>
         <Gallery items={galleryItems} />
       </PhoneMockup>
+    ),
+  },
+  {
+    id: "b-card",
+    title: "معرفی کارت ویزیت هوشمند ",
+    description: (
+      <Reveal delay={1000}>
+        <BCardText />
+      </Reveal>
     ),
   },
   // {

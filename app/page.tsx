@@ -5,6 +5,7 @@ import Link from "next/link";
 import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
 import { SheenPillButton } from "@/components/ui/glassyBtn";
+import AddContactButton from "@/components/ui/AddContactButton";
 
 export default function Page() {
   return (
@@ -19,12 +20,12 @@ export default function Page() {
             className={`font-semibold text-4xl text-center text-olive-50`}
           />
         </Reveal>
-        <Reveal delay={2000}>
+        <Reveal delay={1500}>
           <p className=" text-xl shine-text-gold text-center">
             {userInfo.title_one}
           </p>
         </Reveal>
-        <Reveal delay={3000}>
+        <Reveal delay={2000}>
           <a
             href={`tel:${userInfo.phoneNumber}`}
             className="flex justify-center items-end gap-2 hover:scale-105 transition-all"
@@ -35,12 +36,12 @@ export default function Page() {
             <Icon src="/icons/phone.svg" alt="Phone" height={5} width={20} />
           </a>
         </Reveal>
-        <Reveal delay={4000}>
+        <Reveal delay={2500}>
           <DynamicText data={userInfo.title_three} />
         </Reveal>
       </div>
       <Reveal
-        delay={5000}
+        delay={3000}
         className="flex flex-col justify-start items-center gap-5"
       >
         <SheenPillButton
@@ -66,7 +67,10 @@ export default function Page() {
           </Link>
         </SheenPillButton>
 
-        <Link href="" className="flex justify-center items-center gap-1">
+        <Link
+          href="/catalog#b-card"
+          className="flex justify-center items-center gap-1"
+        >
           <Icon
             src="/icons/info.svg"
             alt="info-icon"
@@ -80,10 +84,13 @@ export default function Page() {
         </Link>
       </Reveal>
       <Reveal
-        delay={6000}
-        className="w-full flex justify-around items-center gap-2 max-w-md mt-5"
+        delay={3500}
+        className="w-full flex justify-around items-center gap-2 max-w-md "
       >
-        <Link href="/catalog" className="flex justify-center items-center gap-1">
+        <Link
+          href="/catalog"
+          className="flex justify-center items-center gap-1"
+        >
           <Icon
             src="/icons/image.svg"
             alt="مشاهده نمونه ها"
@@ -97,6 +104,12 @@ export default function Page() {
         <Link href="/about#cantact">
           <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
         </Link>
+      </Reveal>
+      <Reveal
+        delay={4000}
+        className="w-full flex justify-around items-center gap-2 max-w-md mt-5"
+      >
+        <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" />
       </Reveal>
     </section>
   );
