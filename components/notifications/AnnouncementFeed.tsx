@@ -85,12 +85,31 @@ export default function AnnouncementFeed() {
 
   useEffect(() => {
     let active = true;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let controller: AbortController | null = null;
+    let inFlight = false;
+    let retryDelay = 30_000;
+
+    function schedule() {
+      clearTimeout(timer);
+
+      if (!active || document.hidden) return;
+
+      timer = setTimeout(() => {
+        void loadAnnouncements();
+      }, retryDelay);
+    }
 
     async function loadAnnouncements() {
+      if (!active || document.hidden || inFlight) return;
+
+      inFlight = true;
+      controller = new AbortController();
+
       try {
         const response = await fetch("/api/announcements", {
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -117,24 +136,45 @@ export default function AnnouncementFeed() {
         });
 
         initializedRef.current = true;
+        retryDelay = 30_000;
         setError("");
-      } catch {
-        if (active) {
+      } catch (cause) {
+        if (
+          active &&
+          !(cause instanceof DOMException && cause.name === "AbortError")
+        ) {
           setError("ارتباط با سرور برقرار نشد.");
+          retryDelay = Math.min(retryDelay * 2, 120_000);
         }
       } finally {
+        inFlight = false;
+
         if (active) {
           setLoading(false);
-          timer = setTimeout(loadAnnouncements, 3000);
+          schedule();
         }
       }
     }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        clearTimeout(timer);
+        controller?.abort();
+        return;
+      }
+
+      void loadAnnouncements();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     void loadAnnouncements();
 
     return () => {
       active = false;
       clearTimeout(timer);
+      controller?.abort();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [notify]);
 

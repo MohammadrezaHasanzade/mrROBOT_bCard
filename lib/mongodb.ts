@@ -104,8 +104,9 @@ export interface SessionDocument {
 }
 
 export interface AdminNoteDocument {
-  _id: string;
+  _id: string | ObjectId;
   text: string;
+  isPinned?: boolean;
   createdAt?: Date;
   updatedAt: Date;
   updatedBy?: string;

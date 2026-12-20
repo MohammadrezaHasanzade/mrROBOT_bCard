@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -35,19 +30,41 @@ export default function ContactAdminChat() {
   const initializedRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const shouldScrollRef = useRef(true);
+  const stoppedForAuthRef = useRef(false);
 
   useEffect(() => {
     let active = true;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let inFlight = false;
+    let stoppedForAuth = false;
+    let retryDelay = 5_000;
+
+    function schedule() {
+      clearTimeout(timer);
+
+      if (!active || stoppedForAuth) return;
+
+      const delay = document.hidden ? Math.max(retryDelay, 30_000) : retryDelay;
+
+      timer = setTimeout(() => {
+        void loadMessages();
+      }, delay);
+    }
 
     async function loadMessages() {
+      if (!active || inFlight || stoppedForAuth) return;
+
+      inFlight = true;
+
       try {
         const response = await fetch("/api/support/messages", {
           cache: "no-store",
+          credentials: "same-origin",
         });
 
         if (response.status === 401) {
           if (active) {
+            stoppedForAuth = true;
             setAuthenticated(false);
             setMessages([]);
           }
@@ -96,23 +113,49 @@ export default function ContactAdminChat() {
         setAuthenticated(true);
         setMessages(data.messages);
         setError("");
+
+        retryDelay = 5_000;
       } catch {
         if (active) {
           setError("ارتباط با مدیریت برقرار نشد.");
+          retryDelay = Math.min(retryDelay * 2, 120_000);
         }
       } finally {
+        inFlight = false;
+
         if (active) {
           setLoading(false);
-          timer = setTimeout(loadMessages, 3000);
+          schedule();
         }
       }
     }
+
+    function handleVisibilityChange() {
+      clearTimeout(timer);
+
+      if (!document.hidden) {
+        stoppedForAuth = false;
+        retryDelay = 5_000;
+        void loadMessages();
+        return;
+      }
+
+      schedule();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    window.addEventListener("focus", handleVisibilityChange);
 
     void loadMessages();
 
     return () => {
       active = false;
       clearTimeout(timer);
+
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+      window.removeEventListener("focus", handleVisibilityChange);
     };
   }, []);
 
@@ -155,7 +198,9 @@ export default function ContactAdminChat() {
       const data = await response.json();
 
       if (response.status === 401) {
+        stoppedForAuthRef.current = true;
         setAuthenticated(false);
+        setMessages([]);
         return;
       }
 
@@ -170,9 +215,7 @@ export default function ContactAdminChat() {
       setMessages((current) => [...current, data.message]);
       setText("");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "ارسال پیام ناموفق بود.",
-      );
+      setError(err instanceof Error ? err.message : "ارسال پیام ناموفق بود.");
     } finally {
       setSending(false);
     }

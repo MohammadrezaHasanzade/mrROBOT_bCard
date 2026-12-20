@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 export interface SectionProps {
@@ -19,6 +19,44 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
 
   const sections = sectionData ?? [];
   const sectionCount = sections.length;
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container || sectionCount <= 1) return;
+
+    const elements = Array.from(container.children);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => b.intersectionRatio - a.intersectionRatio,
+          );
+
+        if (visible.length > 0) {
+          const index = Number(
+            (visible[0].target as HTMLElement).dataset.index,
+          );
+
+          if (Number.isInteger(index)) {
+            setActiveIndex(index);
+          }
+        }
+      },
+      {
+        root: container,
+        threshold: [0.25, 0.5, 0.65, 0.8],
+      },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, [sectionCount]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -39,7 +77,9 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
 
       if (!sectionHeight) return;
 
-      const currentIndex = Math.round(container.scrollTop / sectionHeight);
+      const currentIndex = Math.round(
+        container.scrollTop / sectionHeight,
+      );
 
       const direction = event.deltaY > 0 ? 1 : -1;
 
@@ -91,6 +131,7 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
           <section
             key={section.id}
             id={section.id}
+            data-index={index}
             aria-labelledby={`${section.id}-title`}
             className="
               relative
@@ -122,14 +163,16 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
                 {sectionCount > 1 && (
                   <span
                     dir="ltr"
-                    className="text-xs text-white/60 bg-black py-1 px-2 rounded-2xl border border-white/20"
+                    className="rounded-2xl border border-white/20 bg-black px-2 py-1 text-xs text-white/60"
                   >
                     {index + 1} / {sectionCount}
                   </span>
                 )}
               </div>
 
-              <div className="mt-1 text-white/80">{section.description}</div>
+              <div className="mt-1 text-white/80">
+                {activeIndex === index ? section.description : null}
+              </div>
             </div>
           </section>
         ))}

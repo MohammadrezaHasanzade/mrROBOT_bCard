@@ -1,19 +1,12 @@
-import {
-  connection,
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import { ObjectId } from "mongodb";
+import { connection, NextRequest, NextResponse } from "next/server";
 
 import { getAdminSession } from "@/lib/auth/admin";
+import { isSameOriginRequest } from "@/lib/auth/helpers";
 import { getAuthCollections } from "@/lib/mongodb";
 
-import { isSameOriginRequest } from "@/lib/auth/helpers";
-
-const NOTE_ID = "dashboard-note";
-
-const noStore = {
-  "Cache-Control": "no-store, max-age=0",
-};
+const MAX_NOTE_LENGTH = 10_000;
+const noStore = { "Cache-Control": "no-store, max-age=0" };
 
 export async function GET(request: NextRequest) {
   await connection();
@@ -24,40 +17,44 @@ export async function GET(request: NextRequest) {
     if (!admin) {
       return NextResponse.json(
         { message: "دسترسی غیرمجاز است." },
-        { status: 401, headers: noStore }
+        { status: 401, headers: noStore },
       );
     }
 
     const { adminNotes } = await getAuthCollections();
+    const documents = await adminNotes
+      .find({})
+      .sort({ isPinned: -1, updatedAt: -1 })
+      .toArray();
 
-    const note = await adminNotes.findOne({
-      _id: NOTE_ID,
-    });
+    const notes = documents
+      .filter((note) => note.text.trim().length > 0)
+      .map((note) => ({
+        id: note._id.toString(),
+        text: note.text,
+        isPinned: note.isPinned ?? false,
+        createdAt: note.createdAt?.toISOString() ?? note.updatedAt.toISOString(),
+        updatedAt: note.updatedAt.toISOString(),
+      }));
 
-    return NextResponse.json(
-      {
-        text: note?.text ?? "",
-        updatedAt: note?.updatedAt?.toISOString() ?? null,
-      },
-      { headers: noStore }
-    );
+    return NextResponse.json({ notes }, { headers: noStore });
   } catch (error) {
-    console.error("[ADMIN_NOTE_GET]", error);
-
+    console.error("[ADMIN_NOTES_GET]", error);
     return NextResponse.json(
-      { message: "دریافت یادداشت ناموفق بود." },
-      { status: 500, headers: noStore }
+      { message: "دریافت یادداشت‌ها ناموفق بود." },
+      { status: 500, headers: noStore },
     );
   }
 }
 
-export async function PUT(request: NextRequest) {
-  await connection()
+export async function POST(request: NextRequest) {
+  await connection();
+
   try {
     if (!isSameOriginRequest(request)) {
       return NextResponse.json(
         { message: "درخواست غیرمجاز است." },
-        { status: 403, headers: noStore }
+        { status: 403, headers: noStore },
       );
     }
 
@@ -66,56 +63,64 @@ export async function PUT(request: NextRequest) {
     if (!admin) {
       return NextResponse.json(
         { message: "دسترسی غیرمجاز است." },
-        { status: 401, headers: noStore }
+        { status: 401, headers: noStore },
       );
     }
 
-    const body = await request.json().catch(() => null);
+    const body: unknown = await request.json().catch(() => null);
 
     if (
       !body ||
-      typeof body.text !== "string" ||
-      body.text.length > 10000
+      typeof body !== "object" ||
+      !("text" in body) ||
+      typeof body.text !== "string"
     ) {
       return NextResponse.json(
-        { message: "متن واردشده معتبر نیست." },
-        { status: 400, headers: noStore }
+        { message: "متن یادداشت معتبر نیست." },
+        { status: 400, headers: noStore },
+      );
+    }
+
+    const text = body.text.trim();
+
+    if (!text || text.length > MAX_NOTE_LENGTH) {
+      return NextResponse.json(
+        { message: "یادداشت باید بین ۱ تا ۱۰۰۰۰ کاراکتر باشد." },
+        { status: 400, headers: noStore },
       );
     }
 
     const { adminNotes } = await getAuthCollections();
-
     const now = new Date();
+    const note = {
+      _id: new ObjectId(),
+      text,
+      isPinned: false,
+      createdAt: now,
+      updatedAt: now,
+      updatedBy: admin.phone,
+    };
 
-    await adminNotes.updateOne(
-      { _id: NOTE_ID },
-      {
-        $set: {
-          text: body.text,
-          updatedAt: now,
-          updatedBy: admin.phone,
-        },
-        $setOnInsert: {
-        createdAt: now,
-      },
-      },
-      { upsert: true }
-    );
+    await adminNotes.insertOne(note);
 
     return NextResponse.json(
       {
         success: true,
-        message: "متن با موفقیت ذخیره شد.",
-        updatedAt: now.toISOString(),
+        note: {
+          id: note._id.toString(),
+          text: note.text,
+          isPinned: note.isPinned,
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString(),
+        },
       },
-      { headers: noStore }
+      { status: 201, headers: noStore },
     );
   } catch (error) {
-    console.error("[ADMIN_NOTE_PUT]", error);
-
+    console.error("[ADMIN_NOTES_POST]", error);
     return NextResponse.json(
-      { message: "ذخیره متن ناموفق بود." },
-      { status: 500, headers: noStore }
+      { message: "ایجاد یادداشت ناموفق بود." },
+      { status: 500, headers: noStore },
     );
   }
 }
