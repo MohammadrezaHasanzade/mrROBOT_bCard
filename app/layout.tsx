@@ -147,7 +147,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             width={220}
             sizes="(max-width: 130px) 30vw, (max-width:50px) 30vw, 20vw"
             loading="eager"
-            className=" rounded-full fixed top-10 left-1/2 -translate-x-1/2"
+            className=" rounded-full fixed top-10 left-1/2 -translate-x-1/2 z-50"
           />
           <section
             className="mt-30 min-h-0 min-w-0 flex-1

@@ -105,7 +105,7 @@ export default function Navbar() {
                       ${
                         isActive
                           ? "scale-110 text-olive-50"
-                          : "text-olive-500"
+                          : "text-olive-500/60"
                       }
                     `}
                   />

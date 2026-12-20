@@ -73,7 +73,7 @@ export default function AddContactButton({
       </RgbSheenPillButton>
 
       {message && (
-        <p role="status" className="text-center text-xs text-amber-500">
+        <p role="status" className="w-full text-center text-xs text-amber-500">
           {message}
         </p>
       )}
