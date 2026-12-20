@@ -248,7 +248,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <LiquidGlass theme="dark" className="mx-5">
+    <LiquidGlass theme="dark" className="mx-5 mb-10">
       <main dir="rtl" className="min-h-full p-4 text-olive-50 sm:p-8">
         <div className="mx-auto max-w-6xl space-y-8">
           <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/3 p-5">
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
           </header>
 
           {error && (
-            <div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-300">
+            <div dir="ltr" role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-300">
               {error}
             </div>
           )}

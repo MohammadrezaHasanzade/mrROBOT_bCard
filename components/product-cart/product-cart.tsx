@@ -66,7 +66,7 @@ export default function ProductCart() {
             href={`tel:${userInfo.phoneNumber}`}
             className="flex justify-center items-center gap-2 group-hover:scale-105,bgshine transition-all p-5"
           >
-            <Icon src="/icons/phone.svg" className="" />
+            <Icon src="/icons/phone.svg" className="text-lg text-blue-600/50" />
           </a>
         </LiquidGlass>
         <LiquidGlass theme="light" className="bgshine">
@@ -75,7 +75,7 @@ export default function ProductCart() {
             onClick={handleClick}
             className="p-5 flex justify-center items-center"
           >
-            <Icon src="/icons/comment.svg" />
+            <Icon src="/icons/comment.svg" className="text-lg text-amber-300/60" />
           </a>
         </LiquidGlass>
       </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
 import { SheenPillButton } from "@/components/ui/glassyBtn";
-import AddContactButton from "@/components/ui/AddContactButton";
+// import AddContactButton from "@/components/ui/AddContactButton";
 import Icon from "@/components/icon/icon";
 
 export default function Page() {
@@ -100,12 +100,12 @@ export default function Page() {
           <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
         </Link>
       </Reveal>
-      <Reveal
+      {/* <Reveal
         delay={4000}
         className="w-full flex justify-around items-center gap-2 max-w-md my-3"
       >
         <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" />
-      </Reveal>
+      </Reveal> */}
     </section>
   );
 }

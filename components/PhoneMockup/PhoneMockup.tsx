@@ -27,53 +27,44 @@ export default function PhoneMockup({
   return (
     <div
       className={`
-        relative isolate mx-auto
-        shrink-0 overflow-hidden
+        absolute bottom-0 left-1/2 z-10
+        w-[115%] -translate-x-1/2
+        isolate overflow-hidden
         ${className}
       `}
       style={{
-        width: "110%",
-        // maxWidth: "100%",
         aspectRatio: "430 / 385",
       }}
     >
-      {/* Screen Background */}
-
       <div
         className="
-          absolute
-          left-[15%] top-[10%]
+          absolute right-1/2 bottom-2
           z-0 h-[90%] w-[70%]
-          overflow-hidden
-          rounded-t-[10%]
+          translate-x-1/2
+          overflow-hidden rounded-t-[10%]
           bg-olive-950
         "
       />
 
-      {/* Screen Content */}
-
       {imageLoaded && !imageError && (
         <div
           className="
-            absolute
-            left-[15%] top-[10%]
+            absolute right-1/2 bottom-2
             z-10 h-[90%] w-[70%]
-            overflow-hidden
-            rounded-t-[10%]
+            translate-x-1/2
+            overflow-hidden rounded-t-[10%]
           "
         >
           <PhoneScreen>{children}</PhoneScreen>
         </div>
       )}
 
-      {/* Phone Frame */}
-
       <Image
         key={retryCount}
         src="/images/phone-frame.png"
         alt="قاب گوشی"
         fill
-        sizes="(max-width: 640px) 98vw, (max-width: 1024px) 70vw, 600px"
+        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 65vw, 570px"
         loading="lazy"
         decoding="async"
         draggable={false}
@@ -86,13 +77,10 @@ export default function PhoneMockup({
           setImageError(true);
         }}
         className="
-          z-20
           object-cover object-top
           select-none pointer-events-none
         "
       />
-
-      {/* Image Error */}
 
       {imageError && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3">
@@ -112,7 +100,7 @@ export default function PhoneMockup({
               active:scale-95
             "
           >
-            <span>تلاش دوباره</span>
+            تلاش دوباره
           </button>
         </div>
       )}

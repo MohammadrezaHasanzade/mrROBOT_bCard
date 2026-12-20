@@ -199,10 +199,16 @@ export default function InternetStatus() {
     offline: <Icon src="/icons/wifi_off.svg"/>
   }
 
+  const icnStyl : Record<NetworkStatus, string>={
+    normal: "text-green-500 text-lg",
+    weak: "text-yellow-500 text-lg",
+    offline: "text-red-500 text-lg"
+  }
+
   const styles: Record<NetworkStatus, string> = {
-    normal: "border-emerald-500 bg-emerald-100/40 text-emerald-950",
-    weak: "border-amber-500 bg-amber-100/40 text-amber-950",
-    offline: "border-red-500 bg-red-100/40 text-red-950",
+    normal: "border-emerald-500 bg-emerald-100/10 text-emerald-950",
+    weak: "border-amber-500 bg-amber-100/10 text-amber-950",
+    offline: "border-red-500 bg-red-100/10 text-red-950",
   };
 
   return (
@@ -221,7 +227,7 @@ export default function InternetStatus() {
       `}
     >
       <p>{messages[notice]}</p>
-      <span className="w-8 h-full">{messageIcons[notice]}</span>
+      <span className={`${icnStyl[notice]}`}>{messageIcons[notice]}</span>
     </div>
   );
 }
