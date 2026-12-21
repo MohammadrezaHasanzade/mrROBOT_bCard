@@ -7,6 +7,9 @@ import SectionsScroll, {
 import Reveal from "@/components/ui/Reveal";
 import { userInfo } from "@/config/conf";
 
+const eNAMAD = `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za' alt='' style='cursor:pointer' code='4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'></a>`;
+const bitPay = ``
+
 const sectionData: SectionProps[] = [
   {
     id: "aboutUs",
@@ -35,7 +38,27 @@ const sectionData: SectionProps[] = [
       </Reveal>
     ),
   },
+  {
+    id: "eNAMAD",
+    title: "نماد اعتماد تجارت الکترونیک",
+    description: (
+      <Reveal delay={1000}>
+        <div dangerouslySetInnerHTML={{ __html: eNAMAD }} />
+      </Reveal>
+    ),
+  },
+  {
+    id: "bitpay",
+    title: "نماد اعتماد بیت پی ",
+    description: (
+      <Reveal delay={1000}>
+        <div dangerouslySetInnerHTML={{__html: bitPay}}></div>
+      </Reveal>
+    )
+  }
 ];
+
+
 export default function About() {
   return (
     <section className="w-full mb-10">

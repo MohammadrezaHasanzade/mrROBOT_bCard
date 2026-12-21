@@ -223,7 +223,7 @@ export default function ContactAdminChat() {
 
   if (authenticated === false) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 text-center text-white">
+      <div id="support" className="flex h-full flex-col items-center justify-center gap-4 text-center text-white">
         <p className="text-sm text-white/60">
           برای ارسال پیام خصوصی به مدیریت باید وارد حساب خود شوید.
         </p>

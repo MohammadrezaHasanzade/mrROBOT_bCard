@@ -4,6 +4,8 @@ import { useState } from "react";
 import { RgbSheenPillButton } from "./rgbGlassBtn";
 import Icon from "../icon/icon";
 
+//! auto add to contact for android
+//! didnt work
 interface AddContactButtonProps {
   name: string;
   phone: string;

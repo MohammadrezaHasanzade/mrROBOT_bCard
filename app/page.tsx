@@ -5,7 +5,9 @@ import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
 import { SheenPillButton } from "@/components/ui/glassyBtn";
 // import AddContactButton from "@/components/ui/AddContactButton";
+
 import Icon from "@/components/icon/icon";
+import AddToContact from "@/components/profile/AddToContact";
 
 export default function Page() {
   return (
@@ -71,10 +73,7 @@ export default function Page() {
           href="/catalog#b-card"
           className="flex justify-center items-center gap-1"
         >
-          <Icon
-            src="/icons/info.svg"
-            className="text-gray-400"
-          />
+          <Icon src="/icons/info.svg" className="text-gray-400" />
           <span className="text-gray-400 text-xs font-semibold">
             درباره کارت ویزیت هوشمند{" "}
           </span>
@@ -96,16 +95,27 @@ export default function Page() {
             مشاهده نمونه ها
           </span>
         </Link>
-        <Link href="/about#cantact">
+        <Link href="/notifications#support">
           <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
         </Link>
       </Reveal>
-      {/* <Reveal
+      <Reveal
         delay={4000}
         className="w-full flex justify-around items-center gap-2 max-w-md my-3"
       >
-        <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" />
-      </Reveal> */}
+        {/* <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" /> */}
+        <AddToContact
+          contact={{
+            name: "mr_ROBOT||مسترربات",
+            phone: "+989301968800",
+            email: "muhammadreza.hasanzade@gmail.com",
+            website: "https://mrrobot-bcard.vercel.app",
+            company: "mr_ROBOT",
+            jobTitle: "Web Developer|برنامه نویس",
+            address: "Karaj, Iran",
+          }}
+        />
+      </Reveal>
     </section>
   );
 }
