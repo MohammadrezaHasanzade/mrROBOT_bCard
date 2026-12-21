@@ -208,8 +208,9 @@ export default function AboutText() {
                 
                 grid size-10 place-items-center
                 rounded-full
-                 bg-white/5 text-white
+                bg-black/20 text-white
                 backdrop-blur-md
+                border border-white/50
                 transition-colors
                 hover:bg-black/10
                 focus-visible:outline-2
@@ -239,8 +240,9 @@ export default function AboutText() {
                 
                 grid size-10 place-items-center
                 rounded-full
-                bg-white/5 text-white
+                bg-black/20 text-white
                 backdrop-blur-md
+                border border-white/50
                 transition-colors
                 hover:bg-black/10
                 focus-visible:outline-2
@@ -266,7 +268,7 @@ export default function AboutText() {
       </span>
       {/* Pagination */}
       {secCount > 1 && (
-        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 flex items-center justify-center gap-2">
+        <div className="fixed bottom-1 left-1/2 -translate-x-1/2 flex items-center justify-center gap-2">
           {sections.map((sec,index) => (
             <button
               key={index}

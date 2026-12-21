@@ -125,8 +125,8 @@ export default function AddToContact({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2">
-      <RgbSheenPillButton className={`inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white active:scale-95 ${className}`} onClick={handleAddContact}>
+    <div className="w-8/12 flex flex-col items-center justify-center gap-2">
+      <RgbSheenPillButton className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-green-100/80 active:scale-95 bgshineSlow ${className}`} onClick={handleAddContact}>
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -138,7 +138,7 @@ export default function AddToContact({
           <circle cx="10" cy="7" r="4" />
           <path d="M19 8v6m-3-3h6" />
         </svg>
-        <span>منو سیو کن</span>
+        <span>ذخیره مخاطب</span>
       </RgbSheenPillButton>
 
       {status && (

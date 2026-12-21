@@ -5,6 +5,7 @@ import SectionsScroll, {
 import Reveal from "@/components/ui/Reveal";
 import Gallery, { type GalleryItem } from "@/components/gallery/gallery";
 import BCardText from "@/components/bCard/bCardText";
+import BCardsPlan from "@/components/bCardsPlan/bCardsPlan";
 
 const galleryItems: GalleryItem[] = [
   {
@@ -149,11 +150,15 @@ const sections: SectionProps[] = [
       </Reveal>
     ),
   },
-  // {
-  //   id: "productPriceList",
-  //   title: "",
-  //   description: "",
-  // },
+  {
+    id: "productPriceList",
+    title: "امکانات کارت ویزیت هوشمند",
+    description: (
+      <Reveal delay={500}>
+        <BCardsPlan />
+      </Reveal>
+    ),
+  },
   // {
   //   id: "menuList",
   //   title: "",

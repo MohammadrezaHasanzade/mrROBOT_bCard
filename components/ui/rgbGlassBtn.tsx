@@ -36,7 +36,7 @@ export const RgbSheenPillButton = forwardRef<
     {
       children,
       className,
-      width = 150,
+      width = 200,
       height = 40,
       highlight = 0,
       type = "button",
