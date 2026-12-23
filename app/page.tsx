@@ -11,19 +11,24 @@ import ProductLinkRotator from "@/components/ui/ProductLinkRotator";
 const productLink = [
   {
     id: "bcard-link",
-    href: "/",
+    href: "/catalog",
     title: "درخواست کارت ویزیت دیجیتال",
   },
   {
-    id: "customer-agent-link",
-    href: "/",
+    id: "lead-agent-link",
+    href: "/catalog/lead-agent",
     title: "درخواست ایجنت جذب مشتری",
   },
   {
     id: "website-link",
-    href: "/",
+    href: "/catalog/webdesign",
     title: "درخواست وبسایت فروشگاهی یا ...",
   },
+  {
+    id: "qr-code-stand",
+    href: "/catalog/qr-code-stand",
+    title: "درخواست ساخت استند QR code و NFC"
+  }
 ];
 
 export default function Page() {

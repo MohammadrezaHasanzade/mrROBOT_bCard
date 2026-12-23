@@ -34,7 +34,7 @@ export const galleryItems: GalleryItem[] = [
       "لوگو اختصاصی",
       "کارت NFC و فایل QR Code هدیه",
       "قابل اتصال به استندهای تبلیغاتی رومیزی و دیواری و جاسویچی و ...",
-      "هاست و دامنه رایگان"
+      "هاست و دامنه رایگان",
     ],
     fkPrice: 8_800_000,
     price: 5_900_000,
@@ -108,7 +108,7 @@ export const galleryItems: GalleryItem[] = [
   {
     id: "webdesign",
     title: "وب سایت",
-    description: "مشاهده نمونه‌کارهای طراحی وبسایت",
+    description: " نمونه‌کارهای طراحی وبسایت",
     cover: "/images/gallery/website/web1.png",
     href: "/catalog/webdesign",
     images: [
@@ -121,19 +121,23 @@ export const galleryItems: GalleryItem[] = [
         alt: "نمونه‌کارهای طراحی وبسایت",
       },
     ],
-    caption: "شامل اطلاعات کامل کسب و کار  و شغل شما عزیزان مانند:",
+    caption: "طراحی انواع وبسایت و وب اپلیکیشن ها:",
     listItems: [
-      "","","","","",
+      "کدنویسی انواع وبسایت فروشگاهی",
+      "کدنویسی و طراحی انواع وبسایت های خدماتی و شرکتی و ...",
+      "کدنویسی و طراحی انواع وب اپلیکیشن (PWA قابل نصب روی اندروید و ایفون)",
+      "بهینه سازی سرعت ، سئو و جئو",
+      "ارتقا امنیت",
     ],
-    fkPrice: 28_800_000,
-    price: 20_900_000,
+    fkPrice: 29_800_000,
+    price: 25_900_000,
   },
   {
-    id: "customer-agent",
+    id: "lead-agent",
     title: "ایجنت هوش مصنوعی",
-    description: "مشاهده نمونه‌کارهای ساخت ایجنت هوش مصنوعی",
+    description: " نمونه‌کارهای ساخت ایجنت هوش مصنوعی",
     cover: "/images/gallery/agent/agent1.png",
-    href: "/catalog/customer-agent",
+    href: "/catalog/lead-agent",
     images: [
       {
         src: "/images/gallery/agent/agent1.png",
@@ -152,58 +156,73 @@ export const galleryItems: GalleryItem[] = [
         alt: "نمونه‌کارهای ساخت ایجنت",
       },
     ],
-    caption: "",
-    listItems: ["", "", "", "", "", "", "", "", "", ""],
-    fkPrice: 14_800_000,
-    price: 10_900_000,
+    caption: "کدنویسی و معماری انواع ایجنت هوش مصنوعی :",
+    listItems: [
+      "مدیریتی",
+      "کنترل کننده سوشیال مدیا",
+      "بازاریاب و مشتری یاب",
+      "و انواع اتوماسیون سازی فعالیت های شما",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+    ],
+    fkPrice: 19_800_000,
+    price: 15_900_000,
   },
-  // {
-  //   id: "QR-codeStand",
-  //   title: "استندهای QR Code و NFC",
-  //   description: "مشاهده نمونه استندها",
-  //   cover: "/images/gallery/QRStand/stand1.jpg",
-  //   href: "/cart",
-  //   images: [
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand1.jpg",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand2.png",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand3.jpeg",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand4.jpeg",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand5.png",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand6.jpeg",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand7.webp",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //     {
-  //       title: "",
-  //       src: "/images/gallery/QRStand/stand8.webp",
-  //       alt: "نمونه استند کیوآرکد",
-  //     },
-  //   ],
-  // },
+  {
+    id: "qr-code-stand",
+    title: "استندهای QR Code و NFC",
+    description: " نمونه استندها",
+    cover: "/images/gallery/QRStand/stand1.jpg",
+    href: "/catalog/qr-code-stand",
+    images: [
+      {
+        src: "/images/gallery/QRStand/stand1.jpg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand2.png",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand3.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand4.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand5.png",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand6.jpeg",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand7.webp",
+        alt: "نمونه استند کیوآرکد",
+      },
+      {
+        src: "/images/gallery/QRStand/stand8.webp",
+        alt: "نمونه استند کیوآرکد",
+      },
+    ],
+    caption: "ساخت انواع استندهای هوشمند دارای NFC و QR code",
+    listItems: [
+      "دارای QR code جهت اسکن و انتقال مشتری به صفحه شما",
+      "دارای NFC که زمان نزدیک شدن گوشی مشتریان بدون انجام کار خاصی به برنامه شما منتقل می گردد",
+      "استندهای با کیفیت دیواری",
+      "استندهای جذاب رومیزی بزرگ",
+      "استندهای رومیزی کوچک جهت منو آنلاین",
+      "",
+
+    ],
+    fkPrice: 5_900_000,
+    price: 3_900_000,
+  },
 ];

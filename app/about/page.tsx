@@ -39,23 +39,17 @@ const sectionData: SectionProps[] = [
     ),
   },
   {
-    id: "eNAMAD",
-    title: "نماد اعتماد تجارت الکترونیک",
+    id: "NAMAD",
+    title: "نمادهای اعتماد تجارت الکترونیک",
     description: (
       <Reveal delay={1000}>
-        <div dangerouslySetInnerHTML={{ __html: eNAMAD }} />
+        <div className="size-full flex justify-center items-center gap-8">
+          <div dangerouslySetInnerHTML={{ __html: eNAMAD }} />
+          <div dangerouslySetInnerHTML={{__html: bitPay}}></div>
+        </div>
       </Reveal>
     ),
   },
-  {
-    id: "bitpay",
-    title: "نماد اعتماد بیت پی ",
-    description: (
-      <Reveal delay={1000}>
-        <div dangerouslySetInnerHTML={{__html: bitPay}}></div>
-      </Reveal>
-    )
-  }
 ];
 
 

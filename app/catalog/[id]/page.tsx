@@ -6,6 +6,7 @@ import { galleryItems } from "@/data/gallery";
 import DepthCarousel from "@/components/depth-carousel/depthCarousel";
 import { SheenPillDiv } from "@/components/ui/liquidGlassC";
 import { RgbSheenPillButton } from "@/components/ui/rgbGlassBtn";
+import CheckoutButton from "@/components/payment/CheckoutButton";
 
 type Props = {
   params: Promise<{
@@ -58,7 +59,9 @@ async function ProductDetails({ params }: Props) {
         </div>
         <div className="flex items-center justify-center gap-5">
           <RgbSheenPillButton className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow">
-            <span className="font-semibold"> همین حالا سفارش بده</span>
+            <CheckoutButton productId={product.id}>
+              <span className="font-semibold"> همین حالا سفارش بده</span>
+            </CheckoutButton>
           </RgbSheenPillButton>
           <SheenPillDiv
             height={43}
@@ -138,7 +141,11 @@ async function ProductDetails({ params }: Props) {
                 height={50}
                 className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow"
               >
-                <span className="font-semibold text-base shine-text">ثبت سفارش</span>
+                <CheckoutButton productId={product.id}>
+                  <span className="font-semibold text-base shine-text">
+                    ثبت سفارش
+                  </span>
+                </CheckoutButton>
               </RgbSheenPillButton>
             </div>
           </div>

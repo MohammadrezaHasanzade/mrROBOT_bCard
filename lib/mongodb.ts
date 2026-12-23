@@ -1,6 +1,7 @@
 import "server-only";
 
 import { MongoClient, ObjectId } from "mongodb";
+import type { OrderDocument, PaymentDocument } from "@/lib/payment/types";
 
 // Environment Variables
 function getMongoUri(): string {
@@ -178,6 +179,48 @@ export async function getAuthCollections() {
         senderRole: 1,
         readAt: 1,
       }),
+
+      db.collection<OrderDocument>("orders").createIndex(
+        { userId: 1, createdAt: -1 },
+        { name: "orders_user_created" },
+      ),
+
+      db.collection<OrderDocument>("orders").createIndex(
+        { status: 1, createdAt: -1 },
+        { name: "orders_status_created" },
+      ),
+
+      db.collection<PaymentDocument>("payments").createIndex(
+        { orderId: 1, createdAt: -1 },
+        { name: "payments_order_created" },
+      ),
+
+      db.collection<PaymentDocument>("payments").createIndex(
+        { gateway: 1, authority: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { authority: { $type: "string" } },
+          name: "payments_gateway_authority_unique",
+        },
+      ),
+
+      db.collection<PaymentDocument>("payments").createIndex(
+        { gateway: 1, factorId: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { factorId: { $type: "string" } },
+          name: "payments_gateway_factor_unique",
+        },
+      ),
+
+      db.collection<PaymentDocument>("payments").createIndex(
+        { orderId: 1, userId: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { status: { $in: ["creating", "pending"] } },
+          name: "payments_one_active_attempt_per_order",
+        },
+      ),
       // messege
       db.collection<AnnouncementDocument>("announcements").createIndex({
         status: 1,
@@ -293,5 +336,7 @@ export async function getAuthCollections() {
     communityMessages:
       db.collection<CommunityMessageDocument>("communityMessages"),
     supportMessages: db.collection<SupportMessageDocument>("supportMessages"),
+    orders: db.collection<OrderDocument>("orders"),
+    payments: db.collection<PaymentDocument>("payments"),
   };
 }
