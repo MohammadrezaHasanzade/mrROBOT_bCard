@@ -1,5 +1,7 @@
 "use client";
 
+
+//! this is older notifications component that has no order sec
 import { useEffect, useState } from "react";
 
 import AnnouncementFeed from "@/components/notifications/AnnouncementFeed";
