@@ -58,7 +58,7 @@ async function ProductDetails({ params }: Props) {
           </p>
         </div>
         <div className="flex items-center justify-center gap-5">
-          <RgbSheenPillButton height={80} width={160} className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow">
+          <RgbSheenPillButton height={40} width={180} className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow">
             <CheckoutButton productId={product.id}>
               <span className="font-semibold"> همین حالا سفارش بده</span>
             </CheckoutButton>
@@ -138,7 +138,7 @@ async function ProductDetails({ params }: Props) {
             <div>
               <RgbSheenPillButton
                 width={160}
-                height={80}
+                height={40}
                 className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow"
               >
                 <CheckoutButton productId={product.id}>

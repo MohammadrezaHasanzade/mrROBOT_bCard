@@ -11,7 +11,7 @@ export interface PaymentCatalogProduct {
 export const PAYMENT_CATALOG: Record<string, PaymentCatalogProduct> = {
   "bcard-base": {
     title: "کارت بیزینس دیجیتال - پایه",
-    priceRial: 1_000_000,
+    priceRial: 59_000_000,
     enabled: true,
   },
   "bcard-special": {
@@ -32,7 +32,7 @@ export const PAYMENT_CATALOG: Record<string, PaymentCatalogProduct> = {
 
   "lead-agent": {
     title: "ایجنت هوش مصنوعی جذب مشتری",
-    priceRial: 109_000_000,
+    priceRial: 159_000_000,
     enabled: true,
   },
 
