@@ -2,11 +2,11 @@ import { GalleryItem } from "@/components/gallery/gallery";
 
 export const galleryItems: GalleryItem[] = [
   {
-    id: "bcard-basic-plan",
+    id: "bcard-base",
     title: "کارت ویزیت هوشمند طرح پایه",
     description: " نمونه کارت ویزیت دیجیتال - نسخه پایه",
     cover: "/images/gallery/bcard1/img1.jpg",
-    href: "/catalog/bcard-basic-plan",
+    href: "/catalog/bcard-base",
     images: [
       {
         src: "/images/gallery/bcard1/img1.jpg",
@@ -40,12 +40,12 @@ export const galleryItems: GalleryItem[] = [
     price: 5_900_000,
   },
   {
-    id: "bcard-plan-special",
+    id: "bcard-special",
     title: "کارت ویزیت هوشمند - نسخه ویژه",
     caption: "شامل تمام امکانات نسخه - پایه به همراه :",
     description: " نمونه کارت ویزیت دیجیتال -نسخه ویژه",
     cover: "/images/gallery/bcard1/img1.jpg",
-    href: "/catalog/bcard-plan-special",
+    href: "/catalog/bcard-special",
     images: [
       {
         src: "/images/gallery/bcard1/img1.jpg",
@@ -76,12 +76,12 @@ export const galleryItems: GalleryItem[] = [
     fkPrice: 13_900_000,
   },
   {
-    id: "bcard-plan-pro",
+    id: "bcard-pro",
     title: "پلن - پرو(حرفه ای)",
     description: "شامل تمام امکانات نسخه - ویژه به همراه :",
     caption: " نمونه کارت ویزیت هوشمند - نسخه پرو",
     cover: "/images/gallery/bcard1/img1.jpg",
-    href: "/catalog/bcard-plan-pro",
+    href: "/catalog/bcard-pro",
     images: [
       {
         src: "/images/gallery/bcard1/img1.jpg",
@@ -106,11 +106,11 @@ export const galleryItems: GalleryItem[] = [
     fkPrice: 17_900_000,
   },
   {
-    id: "webdesign",
+    id: "ecommerce-website",
     title: "وب سایت",
     description: " نمونه‌کارهای طراحی وبسایت",
     cover: "/images/gallery/website/web1.png",
-    href: "/catalog/webdesign",
+    href: "/catalog/ecommerce-website",
     images: [
       {
         src: "/images/gallery/website/web1.png",
@@ -173,11 +173,11 @@ export const galleryItems: GalleryItem[] = [
     price: 15_900_000,
   },
   {
-    id: "qr-code-stand",
+    id: "wall-stand",
     title: "استندهای QR Code و NFC",
     description: " نمونه استندها",
     cover: "/images/gallery/QRStand/stand1.jpg",
-    href: "/catalog/qr-code-stand",
+    href: "/catalog/wall-stand",
     images: [
       {
         src: "/images/gallery/QRStand/stand1.jpg",
