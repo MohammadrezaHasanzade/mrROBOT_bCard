@@ -42,7 +42,7 @@ export default function PhoneMockup({
           z-0 h-[90%] w-[70%]
           translate-x-1/2
           overflow-hidden rounded-t-[10%]
-          bg-olive-950
+          bg-conic-120 from-indigo-950/80 via-green-950/80 to-blue-950/80
         "
       />
 

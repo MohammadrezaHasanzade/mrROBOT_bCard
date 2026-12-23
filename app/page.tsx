@@ -3,11 +3,28 @@ import DynamicText from "@/components/DynamicText/DynamicText";
 import Link from "next/link";
 import TypingText from "@/components/ui/TypingText";
 import Reveal from "@/components/ui/Reveal";
-import { SheenPillButton } from "@/components/ui/glassyBtn";
-// import AddContactButton from "@/components/ui/AddContactButton";
 
 import Icon from "@/components/icon/icon";
 import AddToContact from "@/components/profile/AddToContact";
+import ProductLinkRotator from "@/components/ui/ProductLinkRotator";
+
+const productLink = [
+  {
+    id: "bcard-link",
+    href: "/",
+    title: "درخواست کارت ویزیت دیجیتال",
+  },
+  {
+    id: "customer-agent-link",
+    href: "/",
+    title: "درخواست ایجنت جذب مشتری",
+  },
+  {
+    id: "website-link",
+    href: "/",
+    title: "درخواست وبسایت فروشگاهی یا ...",
+  },
+];
 
 export default function Page() {
   return (
@@ -46,28 +63,7 @@ export default function Page() {
         delay={3000}
         className="flex flex-col justify-start items-center gap-5"
       >
-        <SheenPillButton
-          width={270}
-          height={50}
-          className="flex justify-center items-center bgshine"
-        >
-          <Link href="/cart" className="flex justify-center items-center">
-            <span className="text-olive-200 text-sm font-bold ">
-              درخواست کارت ویزیت دیجیتال
-            </span>
-            <span className="grid place-items-center text-olive-100">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-7"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </span>
-          </Link>
-        </SheenPillButton>
+        <ProductLinkRotator items={productLink} width={270} height={50} />
 
         <Link
           href="/catalog#b-card"

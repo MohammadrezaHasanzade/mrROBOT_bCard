@@ -11,7 +11,7 @@ import JsonLd from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
 import InternetStatus from "@/components/system/InternetStatus";
 import BatteryWarning from "@/components/system/BatteryWarning";
-import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
+// import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
@@ -34,12 +34,6 @@ export const kenia = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-
-  other: {
-    enamad: "45914137",
-    name: "enamad",
-    content: "45914137",
-  },
 
   title: {
     default: userInfo.tab_title,
@@ -161,7 +155,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InternetStatus />
         <BatteryWarning />
 
-        <VpnProxyMonitor />
+        {/* <VpnProxyMonitor /> */}
       </body>
     </html>
   );

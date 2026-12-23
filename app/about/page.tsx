@@ -8,7 +8,7 @@ import Reveal from "@/components/ui/Reveal";
 import { userInfo } from "@/config/conf";
 
 const eNAMAD = `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za' alt='' style='cursor:pointer' code='4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'></a>`;
-const bitPay = ``
+const bitPay = `<a href="https://bitpay.ir/certificate-842612-mrrobot-bcard.vercel.app" target="_blank"><img src="https://bitpay.ir/theme/public/images/trusted-logo.svg"/></a>`
 
 const sectionData: SectionProps[] = [
   {

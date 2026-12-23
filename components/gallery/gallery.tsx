@@ -12,10 +12,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 
-import LiquidGlass from "../ui/LiquidGlass";
+import { SheenPillDiv } from "../ui/liquidGlassC";
 
 export type GalleryImage = {
-  title: string;
   src: string;
   alt: string;
 };
@@ -24,9 +23,13 @@ export type GalleryItem = {
   id: string;
   title: string;
   description?: string;
-  cover?: string;
+  cover: string;
   images: GalleryImage[];
-  href?: string;
+  href: string;
+  listItems?: string[]
+  caption?: string
+  fkPrice: number
+  price: number
 };
 
 interface GalleryProps {
@@ -207,20 +210,20 @@ export default function Gallery({
     >
       {/* Fullscreen Button */}
 
-      <div className="mb-3 flex shrink-0 items-center justify-end">
+      <div className="mb-1 flex shrink-0 items-center justify-end">
         <button
           type="button"
           onClick={() => setIsFullscreen((current) => !current)}
           aria-label={
-            isFullscreen ? "خروج از تمام‌صفحه" : "نمایش تمام‌صفحه"
+            isFullscreen ? "خروج از تمام‌صفحه" : ""
           }
           className="
             flex items-center gap-2
-            rounded-xl border border-white/10
-            bg-white/10 px-3 py-2
+            rounded-xl border border-black/10
+            bg-black/40 p-3
             text-sm font-medium text-white
             backdrop-blur-md
-            transition hover:bg-white/20
+            transition hover:bg-black/60
             active:scale-95
           "
         >
@@ -250,7 +253,7 @@ export default function Gallery({
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" />
               </svg>
 
-              نمایش تمام‌صفحه
+             
             </>
           )}
         </button>
@@ -295,26 +298,27 @@ export default function Gallery({
                   type="button"
                   onClick={() => openItem(item)}
                   className="
-                    flex w-full shrink-0 items-center gap-3
+                    flex w-full shrink-0 items-center gap-1
                     rounded-xl border border-white/10
-                    bg-white/5 p-3 text-right
+                    bg-black/50 px-2 py-1 text-right
                     transition
-                    hover:border-white/20 hover:bg-white/10
+                    hover:border-black/20 hover:bg-black/70
                     active:scale-[0.98]
                     focus-visible:outline-2
-                    focus-visible:outline-white
+                    focus-visible:outline-black
                   "
                 >
                   {/* Cover */}
 
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-black/10">
                     {cover ? (
                       <Image
                         src={cover}
                         alt={item.title}
                         fill
+                        loading="lazy"
                         sizes="64px"
-                        className="object-cover"
+                        className="object-cover object-top aspect-auto"
                       />
                     ) : (
                       <div className="grid size-full place-items-center text-white/40">
@@ -371,7 +375,7 @@ export default function Gallery({
         <>
           {/* Gallery Header */}
 
-          <div className="relative mb-4 flex shrink-0 items-center justify-center">
+          <div className="relative mb-1 flex shrink-0 items-center justify-center">
             <h2 className="truncate px-20 text-xl font-black shine-text">
               {selectedItem.title}
             </h2>
@@ -380,11 +384,11 @@ export default function Gallery({
               type="button"
               onClick={goBack}
               className="
-                absolute right-0
+                absolute right-0 top-1
                 flex items-center gap-1
-                rounded-lg bg-white/10
+                rounded-lg bg-black/40
                 px-3 py-2 text-sm text-white
-                transition hover:bg-white/20
+                transition hover:bg-black/60
                 active:scale-95
               "
               aria-label="بازگشت به فهرست"
@@ -394,7 +398,7 @@ export default function Gallery({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="size-4"
+                className="size-6"
               >
                 <path d="m9 18 6-6-6-6" />
               </svg>
@@ -434,6 +438,7 @@ export default function Gallery({
                       : "(max-width: 448px) 80vw, 320px"
                   }
                   draggable={false}
+                  loading="lazy"
                   className={`
                     pointer-events-none
                     ${
@@ -444,22 +449,7 @@ export default function Gallery({
                   `}
                 />
 
-                {/* Image Title */}
-
-                {activeImage.title && (
-                  <div
-                    className="
-                      absolute bottom-3 left-1/2 z-10
-                      -translate-x-1/2
-                      rounded-full bg-black/40
-                      px-4 py-2 text-sm font-bold text-white
-                      backdrop-blur-md
-                    "
-                  >
-                    {activeImage.title}
-                  </div>
-                )}
-
+       
                 {/* Image Counter */}
 
                 {imageCount > 1 && (
@@ -485,8 +475,8 @@ export default function Gallery({
                       onClick={goToPrevious}
                       aria-label="عکس قبلی"
                       className="
-                        absolute left-1 top-2/3 z-20
-                        grid size-10 -translate-y-1/3
+                        absolute left-1 top-1/2 z-20
+                        grid size-10 -translate-y-1/2
                         place-items-center rounded-full
                         bg-gray-500/50 text-white
                         backdrop-blur-md transition-colors
@@ -512,8 +502,8 @@ export default function Gallery({
                       onClick={goToNext}
                       aria-label="عکس بعدی"
                       className="
-                        absolute right-1 top-2/3 z-20
-                        grid size-10 -translate-y-1/3
+                        absolute right-1 top-1/2 z-20
+                        grid size-10 -translate-y-1/2
                         place-items-center rounded-full
                         bg-gray-500/50 text-white
                         backdrop-blur-md transition-colors
@@ -565,8 +555,8 @@ export default function Gallery({
                         transition-all duration-300
                         ${
                           activeIndex === index
-                            ? "w-7 bg-blue-500"
-                            : "w-1.5 bg-neutral-400/50 hover:bg-neutral-400"
+                            ? "w-7 bg-white/80"
+                            : "w-1.5 bg-neutral-600/50 hover:bg-neutral-400"
                         }
                       `}
                     />
@@ -581,15 +571,15 @@ export default function Gallery({
                   href={selectedItem.href}
                   className="
                     shrink-0 self-start rounded-md w-7/12 max-w-lg
-                    bg-emerald-700/80 px-5 py-2
+                    bg-emerald-800/80 px-5 py-2
                     text-lg font-bold text-white/90
-                    transition hover:bg-emerald-400
+                    transition hover:bg-emerald-400/60
                     active:scale-[0.99]
-                    fixed bottom-2 right-1/2 translate-x-1/2
+                    fixed top-1 right-1/2 translate-x-1/2
                     flex justify-center items-center
                   "
                 >
-                  خرید
+                  مشاهده
                 </Link>
               )}
             </>
@@ -629,17 +619,11 @@ export default function Gallery({
   // Normal Mode
 
   return (
-    <LiquidGlass
-      theme="dark"
-      className="
-        mx-auto mt-5
-        flex h-full min-h-0
-        w-full max-w-80
-        flex-col overflow-hidden
-        px-4 py-4
-      "
-    >
+    <SheenPillDiv height={460} width={370} className="mt-12 mx-auto flex h-full min-h-0
+        w-full flex-col py-3" >
       {galleryContent}
-    </LiquidGlass>
+    </SheenPillDiv>
   );
 }
+
+
