@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { createPortal } from "react-dom";
 
 import {
@@ -13,6 +12,8 @@ import {
 } from "react";
 
 import { SheenPillDiv } from "../ui/liquidGlassC";
+import { RgbSheenPillButton } from "../ui/rgbGlassBtn";
+import { useRouter } from "next/navigation";
 
 export type GalleryImage = {
   src: string;
@@ -49,6 +50,9 @@ export default function Gallery({
   const pointerStartY = useRef(0);
   const activePointerId = useRef<number | null>(null);
 
+  const router = useRouter(
+
+  )
   const selectedItem =
     items.find((item) => item.id === selectedItemId) ?? null;
 
@@ -567,20 +571,10 @@ export default function Gallery({
               {/* Optional Link */}
 
               {selectedItem.href && (
-                <Link
-                  href={selectedItem.href}
-                  className="
-                    shrink-0 self-start rounded-md w-7/12 max-w-lg
-                    bg-emerald-800/80 px-5 py-2
-                    text-lg font-bold text-white/90
-                    transition hover:bg-emerald-400/60
-                    active:scale-[0.99]
-                    fixed top-1 right-1/2 translate-x-1/2
-                    flex justify-center items-center
-                  "
-                >
+                
+                <RgbSheenPillButton onClick={()=> router.push(selectedItem.href)} >
                   مشاهده
-                </Link>
+                </RgbSheenPillButton>
               )}
             </>
           ) : (

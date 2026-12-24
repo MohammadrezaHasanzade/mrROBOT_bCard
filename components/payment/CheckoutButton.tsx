@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState, type ButtonHTMLAttributes } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { RgbSheenPillButton } from "@/components/ui/rgbGlassBtn";
 
@@ -42,6 +49,7 @@ export default function CheckoutButton({
   ...buttonProps
 }: CheckoutButtonProps) {
   const inputGroupId = useId();
+  const [modalOpen, setModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [methods, setMethods] = useState<PaymentMethod[]>([]);
@@ -67,11 +75,13 @@ export default function CheckoutButton({
       })
       .catch((caught: unknown) => {
         if (caught instanceof Error && caught.name === "AbortError") return;
-        setError(
+
+        const message =
           caught instanceof Error
             ? caught.message
-            : "دریافت روش‌های پرداخت ناموفق بود.",
-        );
+            : "دریافت روش‌های پرداخت ناموفق بود.";
+
+        setError(message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingMethods(false);
@@ -79,6 +89,26 @@ export default function CheckoutButton({
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !loading) {
+        setModalOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [modalOpen, loading]);
 
   const handleCheckout = async () => {
     if (loading || disabled || !selectedGateway) return;
@@ -144,28 +174,69 @@ export default function CheckoutButton({
     }
   };
 
-  return (
-    <div className="w-full">
-      <fieldset className="mb-3 space-y-2" disabled={loading || loadingMethods || methods.length === 0}>
-        <legend className="mb-2 text-sm font-medium text-white/80">
-          انتخاب درگاه پرداخت
-        </legend>
+  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && !loading) {
+      setModalOpen(false);
+    }
+  };
+
+  const paymentModal = modalOpen ? (
+    <div
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+      onMouseDown={handleBackdropClick}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`payment-dialog-title-${inputGroupId}`}
+        aria-describedby={`payment-dialog-description-${inputGroupId}`}
+        className="relative max-h-[min(90dvh,720px)] w-full max-w-md overflow-y-auto rounded-3xl border border-white/10 bg-[#151515] p-5 text-white shadow-2xl sm:p-6"
+        dir="rtl"
+      >
+        <button
+          type="button"
+          aria-label="بستن پنجره انتخاب درگاه"
+          disabled={loading}
+          onClick={() => setModalOpen(false)}
+          className="absolute left-4 top-4 flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xl text-white/70 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
+        >
+          ×
+        </button>
+
+        <div className="mb-5 pr-1">
+          <h2
+            id={`payment-dialog-title-${inputGroupId}`}
+            className="text-lg font-bold"
+          >
+            انتخاب درگاه پرداخت
+          </h2>
+          <p
+            id={`payment-dialog-description-${inputGroupId}`}
+            className="mt-2 text-sm leading-6 text-white/55"
+          >
+            روش پرداخت موردنظرت را انتخاب کن و سپس ادامه بده.
+          </p>
+        </div>
 
         {loadingMethods ? (
-          <p className="text-xs text-white/50">در حال دریافت درگاه‌های فعال...</p>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-6 text-center text-sm text-white/60">
+            در حال دریافت درگاه‌های فعال...
+          </div>
         ) : methods.length > 0 ? (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <fieldset disabled={loading} className="grid grid-cols-1 gap-3">
+            <legend className="sr-only">درگاه پرداخت</legend>
+
             {methods.map((method) => {
               const selected = selectedGateway === method.code;
 
               return (
                 <label
                   key={method.code}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-right transition ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition-colors ${
                     selected
-                      ? "border-olive-200/60 bg-olive-200/10 ring-1 ring-olive-200/30"
-                      : "border-white/10 bg-white/3 hover:border-white/25 hover:bg-white/6"
-                  }`}
+                      ? "border-olive-200/70 bg-olive-200/10 ring-1 ring-olive-200/25"
+                      : "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/[0.06]"
+                  } ${loading ? "cursor-wait opacity-70" : ""}`}
                 >
                   <input
                     type="radio"
@@ -176,9 +247,9 @@ export default function CheckoutButton({
                       setSelectedGateway(method.code);
                       setError(null);
                     }}
-                    className="mt-1 accent-current"
+                    className="mt-1 size-4 shrink-0 accent-lime-400"
                   />
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-white">
                       {method.title}
                     </span>
@@ -186,26 +257,63 @@ export default function CheckoutButton({
                       {method.description}
                     </span>
                   </span>
+                  {selected && (
+                    <span className="text-xs font-medium text-lime-300">انتخاب شد</span>
+                  )}
                 </label>
               );
             })}
-          </div>
+          </fieldset>
         ) : (
-          <p className="text-xs leading-6 text-amber-300/80">
+          <p className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm leading-6 text-amber-200/80">
             در حال حاضر هیچ درگاه پرداختی روی سرور پیکربندی نشده است.
           </p>
         )}
-      </fieldset>
 
+        {error && (
+          <p role="alert" className="mt-4 text-center text-sm leading-6 text-red-400">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => setModalOpen(false)}
+            className="min-h-11 flex-1 rounded-full border border-white/15 px-4 text-sm text-white/70 transition hover:bg-white/5 disabled:opacity-40"
+          >
+            انصراف
+          </button>
+          <RgbSheenPillButton
+            type="button"
+            width={220}
+            height={44}
+            disabled={
+              loading || loadingMethods || methods.length === 0 || !selectedGateway
+            }
+            onClick={handleCheckout}
+            className="w-full flex-1 text-sm font-semibold sm:w-auto"
+          >
+            {loading ? "در حال انتقال به درگاه..." : "ادامه و پرداخت"}
+          </RgbSheenPillButton>
+        </div>
+      </section>
+    </div>
+  ) : null;
+
+  return (
+    <div className="w-full">
       <RgbSheenPillButton
         {...buttonProps}
         type="button"
         width={280}
         height={48}
-        disabled={
-          disabled || loading || loadingMethods || methods.length === 0 || !selectedGateway
-        }
-        onClick={handleCheckout}
+        disabled={disabled || loading}
+        onClick={() => {
+          setError(null);
+          setModalOpen(true);
+        }}
         className={className}
       >
         {loading ? "در حال انتقال به درگاه..." : children}
@@ -216,6 +324,10 @@ export default function CheckoutButton({
           {error}
         </p>
       )}
+
+      {modalOpen && typeof document !== "undefined"
+        ? createPortal(paymentModal, document.body)
+        : null}
     </div>
   );
 }
