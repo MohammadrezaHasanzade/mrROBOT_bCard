@@ -65,7 +65,7 @@ export default function PhoneMockup({
         alt="قاب گوشی"
         fill
         sizes="(max-width: 640px) 90vw, (max-width: 1024px) 65vw, 570px"
-        loading="lazy"
+        loading="eager"
         decoding="async"
         draggable={false}
         onLoad={() => {

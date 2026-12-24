@@ -81,7 +81,7 @@ export const galleryItems: GalleryItem[] = [
   },
   {
     id: "bcard-pro",
-    title: "پلن - پرو(حرفه ای)",
+    title: "کارت ویزیت هوشمند نسخه - پرو(حرفه ای)",
     description: "شامل تمام امکانات نسخه - ویژه به همراه :",
     caption: " نمونه کارت ویزیت هوشمند - نسخه پرو",
     cover: "/images/gallery/bcard1/bcard-pro/pro-1.jpg",
@@ -123,8 +123,8 @@ export const galleryItems: GalleryItem[] = [
   },
   {
     id: "ecommerce-website",
-    title: "وب سایت",
-    description: " نمونه‌کارهای طراحی وبسایت",
+    title: "طراحی و ساخت وبسایت",
+    description: " نمونه‌کارهای طراحی سایت",
     cover: "/images/gallery/website/web1.png",
     href: "/catalog/ecommerce-website",
     images: [
@@ -145,8 +145,9 @@ export const galleryItems: GalleryItem[] = [
       "بهینه سازی سرعت ، سئو و جئو",
       "ارتقا امنیت",
     ],
-    fkPrice: 29_800_000,
-    price: 25_900_000,
+    warning: "مبلغ پرداختی از طریق درگاه های پرداخت بعنوان بیعانه می باشد",
+    fkPrice: 49_900_000,
+    price: 44_900_000,
   },
   {
     id: "lead-agent",

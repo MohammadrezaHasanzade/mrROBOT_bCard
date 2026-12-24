@@ -107,7 +107,7 @@ export default function Layout({ children }: LayoutProps<"/catalog/[id]">) {
   return (
     <main className="flex w-full flex-col overflow-hidden relative">
       <section
-        className="mb-10 min-w-0 flex-1 scroll-smooth"
+        className="mb-14 min-w-0 flex-1 scroll-smooth"
       >
         {children}
       </section>

@@ -24,10 +24,7 @@ function getApiKey(): string {
   return apiKey;
 }
 
-async function postForm(
-  url: string,
-  fields: URLSearchParams,
-): Promise<string> {
+async function postForm(url: string, fields: URLSearchParams): Promise<string> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -57,7 +54,8 @@ function getCallbackFields(request: Request): Promise<URLSearchParams> {
   }
 
   return (async () => {
-    const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+    const contentType =
+      request.headers.get("content-type")?.toLowerCase() ?? "";
 
     if (contentType.includes("application/x-www-form-urlencoded")) {
       const formData = await request.formData();
@@ -72,7 +70,8 @@ function getCallbackFields(request: Request): Promise<URLSearchParams> {
 
         for (const key of ["trans_id", "id_get"]) {
           if (typeof data[key] === "string") fields.set(key, data[key]);
-          else if (typeof data[key] === "number") fields.set(key, String(data[key]));
+          else if (typeof data[key] === "number")
+            fields.set(key, String(data[key]));
         }
       }
     }
@@ -129,7 +128,19 @@ export class BitPayGateway implements PaymentGateway {
     const response = await postForm(REQUEST_URL, fields);
 
     if (!isPositiveIntegerString(response)) {
-      throw new Error(`BitPay rejected payment request: ${response.slice(0, 80)}`);
+      console.error("[BITPAY_REQUEST_REJECTED]", {
+        response,
+        amountRial: input.amountRial,
+        amountToman: input.amountRial / 10,
+        factorId: input.factorId,
+        callbackHost: new URL(input.callbackUrl).host,
+        descriptionLength: input.description.length,
+        hasCustomerName: Boolean(input.customerName),
+        hasCustomerEmail: Boolean(input.customerEmail),
+      });
+
+      throw new Error(`BitPay rejected payment request: ${response}`);
+      // throw new Error(`BitPay rejected payment request: ${response.slice(0, 80)}`);
     }
 
     const paymentUrl = `${BITPAY_BASE_URL}/payment/gateway-${response}-get`;
@@ -190,7 +201,8 @@ export class BitPayGateway implements PaymentGateway {
 
     if (
       input.factorId &&
-      (result.factorId === undefined || String(result.factorId) !== input.factorId)
+      (result.factorId === undefined ||
+        String(result.factorId) !== input.factorId)
     ) {
       return { success: false };
     }

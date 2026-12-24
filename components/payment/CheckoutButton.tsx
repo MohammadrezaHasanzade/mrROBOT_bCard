@@ -9,6 +9,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { useRouter } from "next/navigation";
+
 import { RgbSheenPillButton } from "@/components/ui/rgbGlassBtn";
 
 interface CheckoutButtonProps extends Omit<
@@ -53,8 +55,22 @@ export default function CheckoutButton({
   const [loading, setLoading] = useState(false);
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [methods, setMethods] = useState<PaymentMethod[]>([]);
-  const [selectedGateway, setSelectedGateway] = useState<PaymentGatewayCode | "">("");
+  const [selectedGateway, setSelectedGateway] = useState<
+    PaymentGatewayCode | ""
+  >("");
   const [error, setError] = useState<string | null>(null);
+
+  const router = useRouter();
+
+  const redirectToLogin = () => {
+    const returnTo =
+      window.location.pathname + window.location.search + window.location.hash;
+
+    setModalOpen(false);
+    setLoading(false);
+
+    router.push(`/profile?returnTo=${encodeURIComponent(returnTo)}`);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,15 +143,15 @@ export default function CheckoutButton({
         }),
       });
 
+      if (orderResponse.status === 401) {
+        redirectToLogin();
+        return;
+      }
+
       const orderData = await readJson(orderResponse);
 
       if (!orderResponse.ok || !orderData.order?.id) {
-        throw new Error(
-          orderData.message ??
-            (orderResponse.status === 401
-              ? "برای ثبت سفارش ابتدا وارد حساب کاربری شوید."
-              : "ثبت سفارش ناموفق بود."),
-        );
+        throw new Error(orderData.message ?? "ثبت سفارش ناموفق بود.");
       }
 
       const paymentResponse = await fetch("/api/payments/request", {
@@ -148,6 +164,11 @@ export default function CheckoutButton({
           gateway: selectedGateway,
         }),
       });
+
+      if (paymentResponse.status === 401) {
+        redirectToLogin();
+        return;
+      }
 
       const paymentData = await readJson(paymentResponse);
 
@@ -182,7 +203,7 @@ export default function CheckoutButton({
 
   const paymentModal = modalOpen ? (
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-10000 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
       onMouseDown={handleBackdropClick}
     >
       <section
@@ -219,7 +240,7 @@ export default function CheckoutButton({
         </div>
 
         {loadingMethods ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-6 text-center text-sm text-white/60">
+          <div className="rounded-2xl border border-white/10 bg-white/4 px-4 py-6 text-center text-sm text-white/60">
             در حال دریافت درگاه‌های فعال...
           </div>
         ) : methods.length > 0 ? (
@@ -235,7 +256,7 @@ export default function CheckoutButton({
                   className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition-colors ${
                     selected
                       ? "border-olive-200/70 bg-olive-200/10 ring-1 ring-olive-200/25"
-                      : "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/[0.06]"
+                      : "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/6"
                   } ${loading ? "cursor-wait opacity-70" : ""}`}
                 >
                   <input
@@ -258,7 +279,9 @@ export default function CheckoutButton({
                     </span>
                   </span>
                   {selected && (
-                    <span className="text-xs font-medium text-lime-300">انتخاب شد</span>
+                    <span className="text-xs font-medium text-lime-300">
+                      انتخاب شد
+                    </span>
                   )}
                 </label>
               );
@@ -271,7 +294,10 @@ export default function CheckoutButton({
         )}
 
         {error && (
-          <p role="alert" className="mt-4 text-center text-sm leading-6 text-red-400">
+          <p
+            role="alert"
+            className="mt-4 text-center text-sm leading-6 text-red-400"
+          >
             {error}
           </p>
         )}
@@ -287,13 +313,16 @@ export default function CheckoutButton({
           </button>
           <RgbSheenPillButton
             type="button"
-            width={220}
-            height={44}
+            width={170}
+            height={40}
             disabled={
-              loading || loadingMethods || methods.length === 0 || !selectedGateway
+              loading ||
+              loadingMethods ||
+              methods.length === 0 ||
+              !selectedGateway
             }
             onClick={handleCheckout}
-            className="w-full flex-1 text-sm font-semibold sm:w-auto"
+            className="w-full flex-1 shrink-0 self-center justify-self-center text-sm font-semibold text-green-50 hover:text-white hover:shine-text py-4 animate-pulse sm:w-auto"
           >
             {loading ? "در حال انتقال به درگاه..." : "ادامه و پرداخت"}
           </RgbSheenPillButton>
@@ -308,7 +337,7 @@ export default function CheckoutButton({
         {...buttonProps}
         type="button"
         width={280}
-        height={48}
+        height={60}
         disabled={disabled || loading}
         onClick={() => {
           setError(null);
@@ -320,7 +349,10 @@ export default function CheckoutButton({
       </RgbSheenPillButton>
 
       {error && (
-        <p role="alert" className="mt-2 text-center text-sm leading-6 text-red-400">
+        <p
+          role="alert"
+          className="mt-2 text-center text-sm leading-6 text-red-400"
+        >
           {error}
         </p>
       )}

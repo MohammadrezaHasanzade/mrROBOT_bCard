@@ -26,7 +26,7 @@ export const PAYMENT_CATALOG: Record<string, PaymentCatalogProduct> = {
   },
     "ecommerce-website": {
     title: "طراحی وب‌سایت فروشگاهی",
-    priceRial: 259_000_000,
+    priceRial: 150_000_000,
     enabled: true,
   },
 

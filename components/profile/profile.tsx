@@ -18,6 +18,27 @@ type User = {
 type Mode = "customer" | "admin";
 type Step = "checking" | "details" | "password" | "profile";
 
+function getSafeReturnTo(): string | null {
+  const value = new URLSearchParams(window.location.search)
+    .get("returnTo");
+
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return null;
+  }
+
+  const destination = new URL(value, window.location.origin);
+
+  if (destination.origin !== window.location.origin) {
+    return null;
+  }
+
+  return (
+    destination.pathname +
+    destination.search +
+    destination.hash
+  );
+}
+
 export default function Profile() {
   const router = useRouter();
 
@@ -289,6 +310,14 @@ export default function Profile() {
       setPassword("");
       setConfirmPassword("");
       setConsent(false);
+
+      const returnTo = getSafeReturnTo();
+
+if (returnTo && returnTo !== "/profile") {
+  router.replace(returnTo);
+  router.refresh();
+  return;
+}
 
       setStep("profile");
 

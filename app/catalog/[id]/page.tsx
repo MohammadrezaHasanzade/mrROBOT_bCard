@@ -51,14 +51,18 @@ async function ProductDetails({ params }: Props) {
           <h1 className="text-2xl font-bold text-white sm:text-3xl">
             {product.title}
           </h1>
-
-          <p className="mt-3 text-sm leading-7 text-white/60 sm:text-base">
-            {product.description}
-          </p>
+          {product.warning && (
+            <p className="text-amber-400 font-bold text-center text-xs my-3">
+              {product.warning}
+            </p>
+          )}
         </div>
         <div className="flex items-center justify-center gap-5">
           <CheckoutButton productId={product.id}>
-            <span className="font-semibold"> همین حالا سفارش بده</span>
+            <span className="font-semibold text-green-50/80">
+              {" "}
+              همین حالا سفارش بده
+            </span>
           </CheckoutButton>
           <SheenPillDiv
             height={43}
@@ -134,7 +138,7 @@ async function ProductDetails({ params }: Props) {
             </div>
             <div>
               <CheckoutButton productId={product.id}>
-                <span className="font-semibold text-base shine-text">
+                <span className="font-semibold text-lg text-green-50 shine-text">
                   ثبت سفارش
                 </span>
               </CheckoutButton>

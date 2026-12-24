@@ -12,8 +12,7 @@ import {
 } from "react";
 
 import { SheenPillDiv } from "../ui/liquidGlassC";
-import { RgbSheenPillButton } from "../ui/rgbGlassBtn";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export type GalleryImage = {
   src: string;
@@ -26,11 +25,12 @@ export type GalleryItem = {
   description?: string;
   cover: string;
   images: GalleryImage[];
-  href: string;
-  listItems?: string[]
-  caption?: string
-  fkPrice: number
-  price: number
+  href?: string;
+  listItems?: string[];
+  caption?: string;
+  warning?: string
+  fkPrice: number;
+  price: number;
 };
 
 interface GalleryProps {
@@ -38,10 +38,19 @@ interface GalleryProps {
   className?: string;
 }
 
-export default function Gallery({
-  items,
-  className = "",
-}: GalleryProps) {
+function resolveGalleryHref(value?: string): string | null {
+  const href = value?.trim();
+
+  if (!href) return null;
+
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(href) || href.startsWith("/")) {
+    return href;
+  }
+
+  return `/catalog/${href.replace(/^\/+/, "")}`;
+}
+
+export default function Gallery({ items, className = "" }: GalleryProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -50,11 +59,8 @@ export default function Gallery({
   const pointerStartY = useRef(0);
   const activePointerId = useRef<number | null>(null);
 
-  const router = useRouter(
-
-  )
-  const selectedItem =
-    items.find((item) => item.id === selectedItemId) ?? null;
+  const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
+  const selectedItemHref = resolveGalleryHref(selectedItem?.href);
 
   const galleryImages = selectedItem?.images ?? [];
   const imageCount = galleryImages.length;
@@ -123,10 +129,7 @@ export default function Gallery({
 
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
-    if (
-      event.target instanceof Element &&
-      event.target.closest("button, a")
-    ) {
+    if (event.target instanceof Element && event.target.closest("button, a")) {
       return;
     }
 
@@ -145,10 +148,7 @@ export default function Gallery({
 
     activePointerId.current = null;
 
-    if (
-      Math.abs(deltaX) < 50 ||
-      Math.abs(deltaX) < Math.abs(deltaY)
-    ) {
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) {
       return;
     }
 
@@ -180,10 +180,7 @@ export default function Gallery({
 
     if (!selectedItem) return;
 
-    if (
-      event.target instanceof Element &&
-      event.target.closest("button, a")
-    ) {
+    if (event.target instanceof Element && event.target.closest("button, a")) {
       return;
     }
 
@@ -218,9 +215,7 @@ export default function Gallery({
         <button
           type="button"
           onClick={() => setIsFullscreen((current) => !current)}
-          aria-label={
-            isFullscreen ? "خروج از تمام‌صفحه" : ""
-          }
+          aria-label={isFullscreen ? "خروج از تمام‌صفحه" : ""}
           className="
             flex items-center gap-2
             rounded-xl border border-black/10
@@ -242,7 +237,6 @@ export default function Gallery({
               >
                 <path d="M8 3v5H3M16 3v5h5M8 21v-5H3m13 5v-5h5" />
               </svg>
-
               خروج از تمام‌صفحه
             </>
           ) : (
@@ -256,8 +250,6 @@ export default function Gallery({
               >
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" />
               </svg>
-
-             
             </>
           )}
         </button>
@@ -268,9 +260,7 @@ export default function Gallery({
           {/* List Header */}
 
           <div className="shrink-0 text-center">
-            <h2 className="text-2xl font-black shine-text">
-              گالری تصاویر
-            </h2>
+            <h2 className="text-2xl font-black shine-text">گالری تصاویر</h2>
 
             <p className="mt-2 text-sm text-white/60">
               برای مشاهده تصاویر، یک دسته را انتخاب کنید.
@@ -333,13 +323,7 @@ export default function Gallery({
                           strokeWidth="1.5"
                           className="size-8"
                         >
-                          <rect
-                            x="3"
-                            y="3"
-                            width="18"
-                            height="18"
-                            rx="3"
-                          />
+                          <rect x="3" y="3" width="18" height="18" rx="3" />
                           <circle cx="8.5" cy="8.5" r="1.5" />
                           <path d="m21 15-5-5L5 21" />
                         </svg>
@@ -376,7 +360,7 @@ export default function Gallery({
           </div>
         </>
       ) : (
-        <>
+        <section className="relative">
           {/* Gallery Header */}
 
           <div className="relative mb-1 flex shrink-0 items-center justify-center">
@@ -410,7 +394,7 @@ export default function Gallery({
           </div>
 
           {activeImage ? (
-            <>
+            <section className="relative">
               {/* Active Image Container */}
 
               <div
@@ -437,23 +421,16 @@ export default function Gallery({
                   alt={activeImage.alt}
                   fill
                   sizes={
-                    isFullscreen
-                      ? "100vw"
-                      : "(max-width: 448px) 80vw, 320px"
+                    isFullscreen ? "100vw" : "(max-width: 448px) 80vw, 320px"
                   }
                   draggable={false}
                   loading="lazy"
                   className={`
                     pointer-events-none
-                    ${
-                      isFullscreen
-                        ? "object-contain"
-                        : "object-cover"
-                    }
+                    ${isFullscreen ? "object-contain" : "object-cover"}
                   `}
                 />
 
-       
                 {/* Image Counter */}
 
                 {imageCount > 1 && (
@@ -551,9 +528,7 @@ export default function Gallery({
                       type="button"
                       onClick={() => goToIndex(index)}
                       aria-label={`نمایش تصویر ${index + 1}`}
-                      aria-current={
-                        activeIndex === index ? "true" : undefined
-                      }
+                      aria-current={activeIndex === index ? "true" : undefined}
                       className={`
                         h-1.5 rounded-full
                         transition-all duration-300
@@ -568,21 +543,34 @@ export default function Gallery({
                 </div>
               )}
 
-              {/* Optional Link */}
-
-              {selectedItem.href && (
-                
-                <RgbSheenPillButton onClick={()=> router.push(selectedItem.href)} >
-                  مشاهده
-                </RgbSheenPillButton>
+              {selectedItemHref && (
+                <div className="mt-4 flex shrink-0 justify-center">
+                  {/^(https?:\/\/|mailto:|tel:)/i.test(selectedItemHref) ? (
+                    <a
+                      href={selectedItemHref}
+                      target={/^https?:\/\//i.test(selectedItemHref) ? "_blank" : undefined}
+                      rel={/^https?:\/\//i.test(selectedItemHref) ? "noopener noreferrer" : undefined}
+                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-500/90 px-6 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 active:scale-95"
+                    >
+                      مشاهده
+                    </a>
+                  ) : (
+                    <Link
+                      href={selectedItemHref}
+                      className="absolute top-1 left-1/2 -translate-x-1/2 inline-flex min-h-10 items-center justify-center rounded-full border border-emerald-700/80 bg-emerald-500/40 px-6 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 active:scale-95"
+                    >
+                      مشاهده
+                    </Link>
+                  )}
+                </div>
               )}
-            </>
+            </section>
           ) : (
             <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-white/60">
               تصویری برای این دسته ثبت نشده است.
             </div>
           )}
-        </>
+        </section>
       )}
     </div>
   );
@@ -602,9 +590,7 @@ export default function Gallery({
           pb-[max(0.75rem,env(safe-area-inset-bottom))]
         "
       >
-        <div className="flex min-h-0 flex-1 flex-col">
-          {galleryContent}
-        </div>
+        <div className="flex min-h-0 flex-1 flex-col">{galleryContent}</div>
       </div>,
       document.body,
     );
@@ -613,11 +599,13 @@ export default function Gallery({
   // Normal Mode
 
   return (
-    <SheenPillDiv height={460} width={370} className="mt-12 mx-auto flex h-full min-h-0
-        w-full flex-col py-3" >
+    <SheenPillDiv
+      height={460}
+      width={370}
+      className="mt-12 mx-auto flex h-full min-h-0
+        w-full flex-col py-3"
+    >
       {galleryContent}
     </SheenPillDiv>
   );
 }
-
-
