@@ -21,12 +21,12 @@ const productLink = [
   },
   {
     id: "website-link",
-    href: "/catalog/webdesign",
+    href: "/catalog/ecommerce-website",
     title: "درخواست وبسایت فروشگاهی یا ...",
   },
   {
     id: "qr-code-stand",
-    href: "/catalog/qr-code-stand",
+    href: "/catalog/wall-stand",
     title: "درخواست ساخت استند QR code و NFC"
   }
 ];
