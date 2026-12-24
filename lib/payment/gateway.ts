@@ -1,6 +1,15 @@
 import "server-only";
 
 import { BitPayGateway } from "@/lib/payment/providers/bitpay";
+import { ZarinPalGateway } from "@/lib/payment/providers/zarinpal";
+
+export type PaymentGatewayCode = "bitpay" | "zarinpal";
+
+export interface PaymentGatewayOption {
+  code: PaymentGatewayCode;
+  title: string;
+  description: string;
+}
 
 export interface CreateGatewayPaymentInput {
   paymentId: string;
@@ -22,6 +31,7 @@ export interface GatewayCallbackResult {
   authority: string;
   transactionId?: string;
   succeeded: boolean;
+  failed?: boolean;
 }
 
 export interface VerifyGatewayPaymentInput {
@@ -38,7 +48,7 @@ export interface VerifyGatewayPaymentResult {
 }
 
 export interface PaymentGateway {
-  readonly code: string;
+  readonly code: PaymentGatewayCode;
   createPayment(
     input: CreateGatewayPaymentInput,
   ): Promise<CreateGatewayPaymentResult>;
@@ -55,24 +65,39 @@ export class PaymentGatewayUnavailableError extends Error {
   }
 }
 
-export function getPaymentGateway(): PaymentGateway {
-  const provider = process.env.PAYMENT_GATEWAY?.trim().toLowerCase();
+export function isPaymentGatewayCode(value: unknown): value is PaymentGatewayCode {
+  return value === "bitpay" || value === "zarinpal";
+}
 
-  if (!provider || provider === "disabled") {
-    throw new PaymentGatewayUnavailableError();
+export function getAvailablePaymentGateways(): PaymentGatewayOption[] {
+  const methods: PaymentGatewayOption[] = [];
+
+  if (process.env.ZARINPAL_MERCHANT_ID?.trim()) {
+    methods.push({
+      code: "zarinpal",
+      title: "زرین‌پال",
+      description: "پرداخت آنلاین از طریق درگاه زرین‌پال",
+    });
   }
 
-  if (provider === "bitpay") {
-    return new BitPayGateway();
+  if (process.env.BITPAY_API_KEY?.trim()) {
+    methods.push({
+      code: "bitpay",
+      title: "بیت‌پی",
+      description: "پرداخت آنلاین از طریق درگاه بیت‌پی",
+    });
   }
 
-  if (provider === "zarinpal") {
-    throw new PaymentGatewayUnavailableError(
-      "زرین‌پال هنوز فعال و پیکربندی نشده است؛ در حال حاضر از بیت‌پی استفاده کنید.",
-    );
-  }
+  return methods;
+}
 
-  throw new PaymentGatewayUnavailableError(
-    `درگاه پرداخت با نام ${provider} پشتیبانی نمی‌شود.`,
-  );
+export function getPaymentGateway(code: PaymentGatewayCode): PaymentGateway {
+  switch (code) {
+    case "bitpay":
+      return new BitPayGateway();
+    case "zarinpal":
+      return new ZarinPalGateway();
+    default:
+      throw new PaymentGatewayUnavailableError("درگاه پرداخت پشتیبانی نمی‌شود.");
+  }
 }

@@ -372,7 +372,10 @@ export default function PurchaseHistory({
         </div>
       )}
 
-      <div className="min-h-0 max-h-[58svh] flex-1 space-y-3 overflow-y-auto overscroll-contain rounded-2xl pr-1 scrollbar-gutter-stable">
+      <div
+        data-wheel-scroll
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain rounded-2xl pr-1 scrollbar-gutter-stable"
+      >
         {loading && orders.length === 0 && (
           <div className="space-y-3" aria-label="در حال بارگذاری">
             {[1, 2, 3].map((item) => (

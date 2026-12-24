@@ -7,8 +7,9 @@ import { isSameOriginRequest } from "@/lib/auth/helpers";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { getAuthCollections } from "@/lib/mongodb";
 import {
+  getAvailablePaymentGateways,
   getPaymentGateway,
-  PaymentGatewayUnavailableError,
+  isPaymentGatewayCode,
 } from "@/lib/payment/gateway";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
@@ -42,10 +43,11 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json().catch(() => null);
-  const orderIdValue =
-    body && typeof body === "object"
-      ? (body as Record<string, unknown>).orderId
-      : null;
+  const bodyData = body && typeof body === "object"
+    ? (body as Record<string, unknown>)
+    : null;
+  const orderIdValue = bodyData?.orderId;
+  const gatewayValue = bodyData?.gateway;
 
   if (typeof orderIdValue !== "string" || !ObjectId.isValid(orderIdValue)) {
     return NextResponse.json(
@@ -54,24 +56,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let gateway;
-
-  try {
-    gateway = getPaymentGateway();
-  } catch (error) {
-    if (error instanceof PaymentGatewayUnavailableError) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 503, headers: noStore },
-      );
-    }
-
-    console.error("[PAYMENT_GATEWAY_CONFIG]", error);
+  if (!isPaymentGatewayCode(gatewayValue)) {
     return NextResponse.json(
-      { message: "پیکربندی درگاه پرداخت نامعتبر است." },
+      { message: "درگاه پرداخت انتخاب‌شده معتبر نیست." },
+      { status: 400, headers: noStore },
+    );
+  }
+
+  const availableGateway = getAvailablePaymentGateways().find(
+    (method) => method.code === gatewayValue,
+  );
+
+  if (!availableGateway) {
+    return NextResponse.json(
+      { message: "این درگاه در حال حاضر فعال نیست. روش پرداخت دیگری انتخاب کنید." },
       { status: 503, headers: noStore },
     );
   }
+
+  const gateway = getPaymentGateway(gatewayValue);
 
   try {
     const { orders, payments } = await getAuthCollections();
@@ -124,7 +127,7 @@ export async function POST(request: NextRequest) {
           message:
             activePayment.status === "creating"
               ? "درخواست پرداخت این سفارش در حال پردازش است."
-              : "برای این سفارش یک تراکنش فعال وجود دارد. ابتدا وضعیت همان تراکنش را بررسی کنید.",
+              : "برای این سفارش یک تراکنش فعال وجود دارد. همان درگاه انتخاب‌شده را ادامه دهید.",
         },
         { status: 409, headers: noStore },
       );
@@ -205,6 +208,7 @@ export async function POST(request: NextRequest) {
           success: true,
           paymentUrl: result.paymentUrl,
           paymentId: paymentId.toString(),
+          gateway: gateway.code,
           reused: false,
         },
         { headers: noStore },
@@ -221,9 +225,9 @@ export async function POST(request: NextRequest) {
         },
       );
 
-      console.error("[PAYMENT_CREATE]", error);
+      console.error("[PAYMENT_CREATE]", { gateway: gateway.code, error });
       return NextResponse.json(
-        { message: "ایجاد تراکنش در درگاه پرداخت ناموفق بود." },
+        { message: "ایجاد لینک پرداخت در درگاه انتخاب‌شده ناموفق بود." },
         { status: 502, headers: noStore },
       );
     }

@@ -83,7 +83,7 @@ export default function Notifications() {
       id: isAdmin ? "customer-orders" : "my-purchases",
       title: isAdmin ? "سفارش‌های مشتریان" : "خریدهای من",
       description: (
-        <Reveal delay={300}>
+        <Reveal delay={300} className="h-full min-h-0">
           <PurchaseHistory
             mode={isAdmin ? "admin" : "customer"}
             authenticated={isCustomer}

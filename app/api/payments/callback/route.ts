@@ -1,62 +1,101 @@
 import { connection, NextRequest, NextResponse } from "next/server";
 
 import { getAuthCollections } from "@/lib/mongodb";
-import {
-  getPaymentGateway,
-  PaymentGatewayUnavailableError,
-} from "@/lib/payment/gateway";
+import { getPaymentGateway } from "@/lib/payment/gateway";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
 
+function resultUrl(
+  request: NextRequest,
+  status: "success" | "pending" | "failed" | "invalid",
+  orderId?: string,
+) {
+  const url = new URL("/payment/result", request.nextUrl.origin);
+  url.searchParams.set("status", status);
+
+  if (orderId) url.searchParams.set("orderId", orderId);
+  return url;
+}
+
 async function handleCallback(request: NextRequest) {
-  await connection();
-
-  let gateway;
+  let resolvedOrderId: string | undefined;
 
   try {
-    gateway = getPaymentGateway();
-  } catch (error) {
-    const message = error instanceof PaymentGatewayUnavailableError
-      ? error.message
-      : "پیکربندی درگاه پرداخت نامعتبر است.";
-
-    return NextResponse.json({ message }, { status: 503, headers: noStore });
-  }
-
-  try {
-    const callback = await gateway.parseCallback(request);
-
-    if (!callback.authority) {
-      return NextResponse.json(
-        { message: "اطلاعات بازگشت از درگاه معتبر نیست." },
-        { status: 400, headers: noStore },
-      );
-    }
-
+    await connection();
     const { orders, payments } = await getAuthCollections();
+    const zarinpalGateway = getPaymentGateway("zarinpal");
+    const zarinpalCallback = await zarinpalGateway.parseCallback(request.clone());
 
-    const payment = await payments.findOne({
-      gateway: gateway.code,
-      authority: callback.authority,
-    });
+    let gateway = zarinpalGateway;
+    let callback = zarinpalCallback;
+    let payment = zarinpalCallback.authority
+      ? await payments.findOne({
+          gateway: zarinpalGateway.code,
+          authority: zarinpalCallback.authority,
+        })
+      : null;
 
     if (!payment) {
-      return NextResponse.json(
-        { message: "تراکنش موردنظر پیدا نشد." },
-        { status: 404, headers: noStore },
-      );
+      const bitpayGateway = getPaymentGateway("bitpay");
+      const bitpayCallback = await bitpayGateway.parseCallback(request.clone());
+
+      if (bitpayCallback.authority) {
+        const bitpayPayment = await payments.findOne({
+          gateway: bitpayGateway.code,
+          authority: bitpayCallback.authority,
+        });
+
+        if (bitpayPayment) {
+          gateway = bitpayGateway;
+          callback = bitpayCallback;
+          payment = bitpayPayment;
+        }
+      }
     }
+
+    if (!payment) {
+      return NextResponse.redirect(resultUrl(request, "invalid"), {
+        status: 303,
+        headers: noStore,
+      });
+    }
+
+    resolvedOrderId = payment.orderId.toString();
 
     if (payment.status === "paid") {
       return NextResponse.redirect(
-        new URL(`/payment/result?status=success&orderId=${payment.orderId}`, request.nextUrl.origin),
+        resultUrl(request, "success", payment.orderId.toString()),
         { status: 303, headers: noStore },
       );
     }
 
-    if (!callback.succeeded || !callback.transactionId) {
+    if (payment.status === "failed") {
       return NextResponse.redirect(
-        new URL(`/payment/result?status=pending&orderId=${payment.orderId}`, request.nextUrl.origin),
+        resultUrl(request, "failed", payment.orderId.toString()),
+        { status: 303, headers: noStore },
+      );
+    }
+
+    if (!callback.succeeded) {
+      if (callback.failed) {
+        await payments.updateOne(
+          { _id: payment._id, status: { $in: ["creating", "pending"] } },
+          {
+            $set: {
+              status: "failed",
+              failureCode: "gateway_cancelled_or_declined",
+              updatedAt: new Date(),
+            },
+          },
+        );
+      }
+
+      return NextResponse.redirect(
+        resultUrl(
+          request,
+          callback.failed ? "failed" : "pending",
+          payment.orderId.toString(),
+        ),
         { status: 303, headers: noStore },
       );
     }
@@ -71,7 +110,7 @@ async function handleCallback(request: NextRequest) {
 
     if (!verification.success) {
       return NextResponse.redirect(
-        new URL(`/payment/result?status=pending&orderId=${payment.orderId}`, request.nextUrl.origin),
+        resultUrl(request, "pending", payment.orderId.toString()),
         { status: 303, headers: noStore },
       );
     }
@@ -121,14 +160,14 @@ async function handleCallback(request: NextRequest) {
     );
 
     return NextResponse.redirect(
-      new URL(`/payment/result?status=success&orderId=${payment.orderId}`, request.nextUrl.origin),
+      resultUrl(request, "success", payment.orderId.toString()),
       { status: 303, headers: noStore },
     );
   } catch (error) {
     console.error("[PAYMENT_CALLBACK]", error);
-    return NextResponse.json(
-      { message: "بررسی تراکنش با خطا مواجه شد. وضعیت پرداخت را از حساب کاربری بررسی کنید." },
-      { status: 503, headers: noStore },
+    return NextResponse.redirect(
+      resultUrl(request, resolvedOrderId ? "pending" : "invalid", resolvedOrderId),
+      { status: 303, headers: noStore },
     );
   }
 }

@@ -151,7 +151,7 @@ export default function ProductLinkRotator({
                     isCurrent && !isAnimating ? "auto" : "none",
                 }}
               >
-                <span className="text-sm font-bold text-olive-200">
+                <span className="text-xs font-bold text-olive-200">
                   {item.title}
                 </span>
 

@@ -9,6 +9,7 @@ type ResultState = "loading" | "paid" | "pending" | "failed" | "invalid";
 export default function PaymentResultClient() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
+  const callbackStatus = searchParams.get("status");
   const [state, setState] = useState<ResultState>("loading");
   const visibleState: ResultState = orderId ? state : "invalid";
 
@@ -31,7 +32,9 @@ export default function PaymentResultClient() {
         const status = data.order.status as string;
 
         if (status === "paid") setState("paid");
-        else if (status === "pending_payment" || status === "payment_review") {
+        else if (callbackStatus === "failed" || status === "cancelled" || status === "expired") {
+          setState("failed");
+        } else if (status === "pending_payment" || status === "payment_review") {
           setState("pending");
         } else {
           setState("failed");
@@ -43,7 +46,7 @@ export default function PaymentResultClient() {
       });
 
     return () => controller.abort();
-  }, [orderId]);
+  }, [orderId, callbackStatus]);
 
   const content = {
     loading: {
@@ -74,7 +77,7 @@ export default function PaymentResultClient() {
   }[visibleState];
 
   return (
-    <main dir="rtl" className="flex min-h-[70svh] items-center justify-center px-4 py-10">
+    <div dir="rtl" className="flex min-h-[70svh] items-center justify-center px-4 py-10">
       <section className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.05] p-6 text-center shadow-[0_20px_70px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:p-8">
         <div
           className={`mx-auto mb-5 grid size-16 place-items-center rounded-full border ${
@@ -123,6 +126,6 @@ export default function PaymentResultClient() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { galleryItems } from "@/data/gallery";
 import DepthCarousel from "@/components/depth-carousel/depthCarousel";
 import { SheenPillDiv } from "@/components/ui/liquidGlassC";
-import { RgbSheenPillButton } from "@/components/ui/rgbGlassBtn";
 import CheckoutButton from "@/components/payment/CheckoutButton";
 
 type Props = {
@@ -58,11 +57,9 @@ async function ProductDetails({ params }: Props) {
           </p>
         </div>
         <div className="flex items-center justify-center gap-5">
-          <RgbSheenPillButton height={40} width={180} className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow">
-            <CheckoutButton productId={product.id}>
-              <span className="font-semibold"> همین حالا سفارش بده</span>
-            </CheckoutButton>
-          </RgbSheenPillButton>
+          <CheckoutButton productId={product.id}>
+            <span className="font-semibold"> همین حالا سفارش بده</span>
+          </CheckoutButton>
           <SheenPillDiv
             height={43}
             width={43}
@@ -136,17 +133,11 @@ async function ProductDetails({ params }: Props) {
               </div>
             </div>
             <div>
-              <RgbSheenPillButton
-                width={160}
-                height={40}
-                className="text-green-100/80 mx-auto hover:text-green-50 bgshineSlow"
-              >
-                <CheckoutButton productId={product.id}>
-                  <span className="font-semibold text-base shine-text">
-                    ثبت سفارش
-                  </span>
-                </CheckoutButton>
-              </RgbSheenPillButton>
+              <CheckoutButton productId={product.id}>
+                <span className="font-semibold text-base shine-text">
+                  ثبت سفارش
+                </span>
+              </CheckoutButton>
             </div>
           </div>
         </SheenPillDiv>

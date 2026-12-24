@@ -27,7 +27,7 @@ const productLink = [
   {
     id: "qr-code-stand",
     href: "/catalog/wall-stand",
-    title: "درخواست ساخت استند QR code و NFC"
+    title: "درخواست ساخت استند رومیزی یا دیواری"
   }
 ];
 
@@ -68,7 +68,7 @@ export default function Page() {
         delay={3000}
         className="flex flex-col justify-start items-center gap-5"
       >
-        <ProductLinkRotator items={productLink} width={270} height={50} />
+        <ProductLinkRotator items={productLink} width={280} height={50} />
 
         <Link
           href="/catalog#b-card"

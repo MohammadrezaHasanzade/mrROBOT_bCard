@@ -5,19 +5,23 @@ export const galleryItems: GalleryItem[] = [
     id: "bcard-base",
     title: "کارت ویزیت هوشمند طرح پایه",
     description: " نمونه کارت ویزیت دیجیتال - نسخه پایه",
-    cover: "/images/gallery/bcard1/img1.jpg",
+    cover: "/images/gallery/bcard1/bcard-base/base-4.jpg",
     href: "/catalog/bcard-base",
     images: [
       {
-        src: "/images/gallery/bcard1/img1.jpg",
+        src: "/images/gallery/bcard1/bcard-base/base-1.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img2.jpg",
+        src: "/images/gallery/bcard1/bcard-base/base-2.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img3.jpg",
+        src: "/images/gallery/bcard1/bcard-base/base-3.jpg",
+        alt: "کارت ویزیت طرح پایه",
+      },
+      {
+        src: "/images/gallery/bcard1/bcard-base/base-4.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
     ],
@@ -44,19 +48,19 @@ export const galleryItems: GalleryItem[] = [
     title: "کارت ویزیت هوشمند - نسخه ویژه",
     caption: "شامل تمام امکانات نسخه - پایه به همراه :",
     description: " نمونه کارت ویزیت دیجیتال -نسخه ویژه",
-    cover: "/images/gallery/bcard1/img1.jpg",
+    cover: "/images/gallery/bcard1/bcard-spesial/img2.jpg",
     href: "/catalog/bcard-special",
     images: [
       {
-        src: "/images/gallery/bcard1/img1.jpg",
+        src: "/images/gallery/bcard1/bcard-spesial/img1.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img2.jpg",
+        src: "/images/gallery/bcard1/bcard-spesial/img2.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img3.jpg",
+        src: "/images/gallery/bcard1/bcard-spesial/img3.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
     ],
@@ -80,19 +84,31 @@ export const galleryItems: GalleryItem[] = [
     title: "پلن - پرو(حرفه ای)",
     description: "شامل تمام امکانات نسخه - ویژه به همراه :",
     caption: " نمونه کارت ویزیت هوشمند - نسخه پرو",
-    cover: "/images/gallery/bcard1/img1.jpg",
+    cover: "/images/gallery/bcard1/bcard-pro/pro-1.jpg",
     href: "/catalog/bcard-pro",
     images: [
       {
-        src: "/images/gallery/bcard1/img1.jpg",
+        src: "/images/gallery/bcard1/bcard-pro/pro-1.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img2.jpg",
+        src: "/images/gallery/bcard1/bcard-pro/pro-2.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
       {
-        src: "/images/gallery/bcard1/img3.jpg",
+        src: "/images/gallery/bcard1/bcard-pro/pro-4.jpg",
+        alt: "کارت ویزیت طرح پایه",
+      },
+      {
+        src: "/images/gallery/bcard1/bcard-pro/pro-5.jpg",
+        alt: "کارت ویزیت طرح پایه",
+      },
+      {
+        src: "/images/gallery/bcard1/bcard-pro/pro-6.jpg",
+        alt: "کارت ویزیت طرح پایه",
+      },
+      {
+        src: "/images/gallery/bcard1/bcard-pro/pro-7.jpg",
         alt: "کارت ویزیت طرح پایه",
       },
     ],

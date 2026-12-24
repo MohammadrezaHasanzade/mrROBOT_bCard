@@ -66,6 +66,22 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
     let unlockTimer: ReturnType<typeof setTimeout>;
 
     const handleWheel = (event: WheelEvent) => {
+      const target = event.target;
+      const innerScroller =
+        target instanceof Element
+          ? target.closest<HTMLElement>("[data-wheel-scroll]")
+          : null;
+
+      if (innerScroller) {
+        const canScroll = innerScroller.scrollHeight > innerScroller.clientHeight + 1;
+        const hasRoom =
+          event.deltaY > 0
+            ? innerScroller.scrollTop + innerScroller.clientHeight < innerScroller.scrollHeight - 1
+            : innerScroller.scrollTop > 1;
+
+        if (canScroll && hasRoom) return;
+      }
+
       event.preventDefault();
 
       if (wheelLocked.current || Math.abs(event.deltaY) < 10) {
@@ -143,7 +159,7 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
           >
             <div
               className="
-                relative h-full w-full
+                relative flex h-full min-h-0 w-full flex-col
                 overflow-hidden
                 rounded-3xl
                 border border-white/10
@@ -152,7 +168,7 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
                 backdrop-blur-lg
               "
             >
-              <div className="flex items-center justify-between">
+              <div className="flex shrink-0 items-center justify-between">
                 <div
                   id={`${section.id}-title`}
                   className="text-lg font-bold text-white"
@@ -170,7 +186,7 @@ export default function SectionsScroll({ sectionData }: SectionsPropsGroup) {
                 )}
               </div>
 
-              <div className="mt-1 text-white/80">
+              <div className="mt-1 min-h-0 flex-1 overflow-hidden text-white/80">
                 {activeIndex === index ? section.description : null}
               </div>
             </div>
