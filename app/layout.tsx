@@ -6,11 +6,12 @@ import InstallPWA from "@/components/pwa/InstallPWA";
 import Navbar from "@/components/navbar/navbar";
 import Image from "next/image";
 import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import JsonLd from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
 import InternetStatus from "@/components/system/InternetStatus";
 import BatteryWarning from "@/components/system/BatteryWarning";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { GoogleTagManager } from "@next/third-parties/google";
 // import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
 
 const siteUrl =
@@ -120,6 +121,9 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+    const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+
   return (
     <html
       lang="fa"
@@ -127,9 +131,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${vazirmatn.variable} ${kenia.variable} antialiased`}
     >
+      {gtmId && <GoogleTagManager gtmId={gtmId} />}
       <body className="flex w-full min-h-screen h-screen max-h-screen flex-col select-none">
         <InstallPWA />
-        <SpeedInsights />
         <Analytics />
         <JsonLd siteUrl={siteUrl} />
         <main className="flex max-h-screen h-screen w-full flex-col overflow-hidden relative">
@@ -149,6 +153,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             overscroll-y-contain scroll-smooth"
           >
             {children}
+            {gaId && <GoogleAnalytics gaId={gaId} />}
           </section>
           <Navbar />
         </main>
