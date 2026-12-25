@@ -3,7 +3,25 @@ import { connection, NextRequest, NextResponse } from "next/server";
 import { getAuthCollections } from "@/lib/mongodb";
 import { getPaymentGateway } from "@/lib/payment/gateway";
 
-const noStore = { "Cache-Control": "no-store, max-age=0" };
+import type {
+  GatewayCallbackResult,
+  PaymentGateway,
+  PaymentGatewayCode,
+} from "@/lib/payment/gateway";
+
+import type { PaymentDocument } from "@/lib/payment/types";
+
+const noStore = {
+  "Cache-Control": "no-store, max-age=0",
+};
+
+const GATEWAY_CODES: PaymentGatewayCode[] = [
+  "digipay",
+  "zarinpal",
+  "bitpay",
+];
+
+const DIGIPAY_PURCHASE_TYPES = [5, 11, 13, 24];
 
 function resultUrl(
   request: NextRequest,
@@ -11,10 +29,41 @@ function resultUrl(
   orderId?: string,
 ) {
   const url = new URL("/payment/result", request.nextUrl.origin);
+
   url.searchParams.set("status", status);
 
-  if (orderId) url.searchParams.set("orderId", orderId);
+  if (orderId) {
+    url.searchParams.set("orderId", orderId);
+  }
+
   return url;
+}
+
+function redirectResult(
+  request: NextRequest,
+  status: "success" | "pending" | "failed" | "invalid",
+  orderId?: string,
+) {
+  return NextResponse.redirect(
+    resultUrl(request, status, orderId),
+    {
+      status: 303,
+      headers: noStore,
+    },
+  );
+}
+
+function isValidDigipayCallback(
+  callback: GatewayCallbackResult,
+  payment: PaymentDocument,
+): boolean {
+  return (
+    callback.authority === payment.authority &&
+    Boolean(callback.transactionId) &&
+    callback.amountRial === payment.amountRial &&
+    callback.purchaseType !== undefined &&
+    DIGIPAY_PURCHASE_TYPES.includes(callback.purchaseType)
+  );
 }
 
 async function handleCallback(request: NextRequest) {
@@ -22,103 +71,254 @@ async function handleCallback(request: NextRequest) {
 
   try {
     await connection();
+
     const { orders, payments } = await getAuthCollections();
-    const zarinpalGateway = getPaymentGateway("zarinpal");
-    const zarinpalCallback = await zarinpalGateway.parseCallback(request.clone());
 
-    let gateway = zarinpalGateway;
-    let callback = zarinpalCallback;
-    let payment = zarinpalCallback.authority
-      ? await payments.findOne({
-          gateway: zarinpalGateway.code,
-          authority: zarinpalCallback.authority,
-        })
-      : null;
+    let gateway: PaymentGateway | null = null;
+    let callback: GatewayCallbackResult | null = null;
+    let payment: PaymentDocument | null = null;
 
-    if (!payment) {
-      const bitpayGateway = getPaymentGateway("bitpay");
-      const bitpayCallback = await bitpayGateway.parseCallback(request.clone());
+    // Identify the payment gateway and its corresponding payment record.
+    for (const code of GATEWAY_CODES) {
+      const candidateGateway = getPaymentGateway(code);
 
-      if (bitpayCallback.authority) {
-        const bitpayPayment = await payments.findOne({
-          gateway: bitpayGateway.code,
-          authority: bitpayCallback.authority,
+      let candidateCallback: GatewayCallbackResult;
+
+      try {
+        candidateCallback = await candidateGateway.parseCallback(
+          request.clone(),
+        );
+      } catch (error) {
+        console.warn("[PAYMENT_CALLBACK_PARSE]", {
+          gateway: code,
+          error,
         });
 
-        if (bitpayPayment) {
-          gateway = bitpayGateway;
-          callback = bitpayCallback;
-          payment = bitpayPayment;
-        }
+        continue;
       }
+
+      if (!candidateCallback.authority) {
+        continue;
+      }
+
+      const candidatePayment = await payments.findOne({
+        gateway: candidateGateway.code,
+        authority: candidateCallback.authority,
+      });
+
+      if (!candidatePayment) {
+        continue;
+      }
+
+      gateway = candidateGateway;
+      callback = candidateCallback;
+      payment = candidatePayment;
+
+      break;
     }
 
-    if (!payment) {
-      return NextResponse.redirect(resultUrl(request, "invalid"), {
-        status: 303,
-        headers: noStore,
-      });
+    // No matching payment was found.
+    if (!gateway || !callback || !payment) {
+      return redirectResult(request, "invalid");
     }
 
     resolvedOrderId = payment.orderId.toString();
 
+    // Already verified.
     if (payment.status === "paid") {
-      return NextResponse.redirect(
-        resultUrl(request, "success", payment.orderId.toString()),
-        { status: 303, headers: noStore },
+      return redirectResult(
+        request,
+        "success",
+        resolvedOrderId,
       );
     }
 
+    // Previously failed payment.
     if (payment.status === "failed") {
-      return NextResponse.redirect(
-        resultUrl(request, "failed", payment.orderId.toString()),
-        { status: 303, headers: noStore },
+      return redirectResult(
+        request,
+        "failed",
+        resolvedOrderId,
       );
     }
 
-    if (!callback.succeeded) {
+    const isDigipay = gateway.code === "digipay";
+
+    /*
+     * DIGIPAY CALLBACK
+     *
+     * A successful callback must be checked against the
+     * payment record before calling the Verify API.
+     */
+
+    if (isDigipay) {
+      const callbackMatches = isValidDigipayCallback(
+        callback,
+        payment,
+      );
+
+      // Handle a reported failure only when its transaction
+      // information matches the original payment.
       if (callback.failed) {
-        await payments.updateOne(
-          { _id: payment._id, status: { $in: ["creating", "pending"] } },
-          {
-            $set: {
-              status: "failed",
-              failureCode: "gateway_cancelled_or_declined",
-              updatedAt: new Date(),
+        if (callbackMatches) {
+          await payments.updateOne(
+            {
+              _id: payment._id,
+              status: { $in: ["creating", "pending"] },
             },
-          },
+            {
+              $set: {
+                status: "failed",
+                failureCode: "digipay_payment_failed",
+                updatedAt: new Date(),
+              },
+            },
+          );
+
+          return redirectResult(
+            request,
+            "failed",
+            resolvedOrderId,
+          );
+        }
+
+        return redirectResult(
+          request,
+          "pending",
+          resolvedOrderId,
         );
       }
 
-      return NextResponse.redirect(
-        resultUrl(
+      /*
+       * Empty GET callbacks may occur when the customer
+       * cancels the payment.
+       *
+       * Such callbacks must never be treated as successful
+       * payments or as proof of payment failure.
+       */
+      if (!callback.succeeded || !callbackMatches) {
+        return redirectResult(
+          request,
+          "pending",
+          resolvedOrderId,
+        );
+      }
+
+      /*
+       * Save Digipay-specific callback information.
+       *
+       * These fields are kept on the payment document
+       * to support verification and eventual delivery.
+       */
+
+      const digipayFields: Record<string, unknown> = {
+        trackingCode: callback.transactionId,
+        purchaseType: callback.purchaseType,
+        updatedAt: new Date(),
+      };
+
+      if (callback.isCredit !== undefined) {
+        digipayFields.isCredit = callback.isCredit;
+      }
+
+      if (callback.creditProvider) {
+        digipayFields.creditProvider = callback.creditProvider;
+      }
+
+      if (callback.repaymentOption !== undefined) {
+        digipayFields.repaymentOption = callback.repaymentOption;
+      }
+
+      if (callback.rrn) {
+        digipayFields.rrn = callback.rrn;
+      }
+
+      await payments.updateOne(
+        {
+          _id: payment._id,
+          status: { $in: ["creating", "pending"] },
+        },
+        {
+          $set: digipayFields,
+        },
+      );
+    } else {
+      /*
+       * ZARINPAL / BITPAY CALLBACK
+       *
+       * Preserve their existing callback behavior.
+       */
+
+      if (!callback.succeeded) {
+        if (callback.failed) {
+          await payments.updateOne(
+            {
+              _id: payment._id,
+              status: { $in: ["creating", "pending"] },
+            },
+            {
+              $set: {
+                status: "failed",
+                failureCode: "gateway_cancelled_or_declined",
+                updatedAt: new Date(),
+              },
+            },
+          );
+        }
+
+        return redirectResult(
           request,
           callback.failed ? "failed" : "pending",
-          payment.orderId.toString(),
-        ),
-        { status: 303, headers: noStore },
-      );
+          resolvedOrderId,
+        );
+      }
     }
+
+    /*
+     * VERIFY PAYMENT
+     *
+     * Digipay requires the actual purchase type received
+     * through its callback.
+     */
 
     const verification = await gateway.verifyPayment({
       authority: callback.authority,
       transactionId: callback.transactionId,
       factorId: payment.factorId,
       amountRial: payment.amountRial,
-      orderId: payment.orderId.toString(),
+      orderId: resolvedOrderId,
+      purchaseType: callback.purchaseType,
     });
 
     if (!verification.success) {
-      return NextResponse.redirect(
-        resultUrl(request, "pending", payment.orderId.toString()),
-        { status: 303, headers: noStore },
+      console.error("[PAYMENT_VERIFICATION_FAILED]", {
+        gateway: gateway.code,
+        paymentId: payment._id.toString(),
+        orderId: resolvedOrderId,
+      });
+
+      return redirectResult(
+        request,
+        "pending",
+        resolvedOrderId,
       );
     }
+
+    /*
+     * VERIFIED PAYMENT
+     *
+     * Only after successful gateway verification can
+     * the order be marked as paid.
+     */
 
     const verifiedAt = new Date();
 
     const orderUpdate = await orders.updateOne(
-      { _id: payment.orderId, userId: payment.userId, status: "pending_payment" },
+      {
+        _id: payment.orderId,
+        userId: payment.userId,
+        status: "pending_payment",
+      },
       {
         $set: {
           status: "paid",
@@ -128,6 +328,12 @@ async function handleCallback(request: NextRequest) {
       },
     );
 
+    /*
+     * If the order could not be updated, inspect its
+     * current state to handle duplicate callbacks and
+     * unexpected order states.
+     */
+
     if (orderUpdate.matchedCount === 0) {
       const currentOrder = await orders.findOne({
         _id: payment.orderId,
@@ -136,7 +342,11 @@ async function handleCallback(request: NextRequest) {
 
       if (currentOrder && currentOrder.status !== "paid") {
         await orders.updateOne(
-          { _id: payment.orderId, userId: payment.userId },
+          {
+            _id: payment.orderId,
+            userId: payment.userId,
+            status: { $ne: "paid" },
+          },
           {
             $set: {
               status: "payment_review",
@@ -147,27 +357,83 @@ async function handleCallback(request: NextRequest) {
       }
     }
 
+    /*
+     * UPDATE PAYMENT RECORD
+     */
+
+    const paymentFields: Record<string, unknown> = {
+      status: "paid",
+      verifiedAt,
+      updatedAt: verifiedAt,
+    };
+
+    if (verification.referenceId) {
+      paymentFields.referenceId = verification.referenceId;
+    }
+
+    /*
+     * Preserve Digipay callback information and mark
+     * CREDIT / BNPL payments as awaiting delivery.
+     */
+
+    if (isDigipay) {
+      paymentFields.trackingCode = callback.transactionId;
+      paymentFields.purchaseType = callback.purchaseType;
+
+      if (callback.isCredit !== undefined) {
+        paymentFields.isCredit = callback.isCredit;
+      }
+
+      if (callback.creditProvider) {
+        paymentFields.creditProvider = callback.creditProvider;
+      }
+
+      if (callback.repaymentOption !== undefined) {
+        paymentFields.repaymentOption = callback.repaymentOption;
+      }
+
+      if (callback.rrn) {
+        paymentFields.rrn = callback.rrn;
+      }
+
+      if ([5, 13].includes(callback.purchaseType ?? 0)) {
+        paymentFields.deliveryStatus = "pending";
+      }
+    }
+
     await payments.updateOne(
-      { _id: payment._id, status: { $ne: "paid" } },
       {
-        $set: {
-          status: "paid",
-          referenceId: verification.referenceId,
-          verifiedAt,
-          updatedAt: verifiedAt,
+        _id: payment._id,
+        status: { $ne: "paid" },
+      },
+      {
+        $set: paymentFields,
+        $unset: {
+          failureCode: "",
         },
       },
     );
 
-    return NextResponse.redirect(
-      resultUrl(request, "success", payment.orderId.toString()),
-      { status: 303, headers: noStore },
+    console.info("[PAYMENT_VERIFIED]", {
+      gateway: gateway.code,
+      paymentId: payment._id.toString(),
+      orderId: resolvedOrderId,
+      amountRial: payment.amountRial,
+      referenceId: verification.referenceId ?? null,
+    });
+
+    return redirectResult(
+      request,
+      "success",
+      resolvedOrderId,
     );
   } catch (error) {
     console.error("[PAYMENT_CALLBACK]", error);
-    return NextResponse.redirect(
-      resultUrl(request, resolvedOrderId ? "pending" : "invalid", resolvedOrderId),
-      { status: 303, headers: noStore },
+
+    return redirectResult(
+      request,
+      resolvedOrderId ? "pending" : "invalid",
+      resolvedOrderId,
     );
   }
 }

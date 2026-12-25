@@ -53,4 +53,16 @@ export interface PaymentDocument {
   createdAt: Date;
   updatedAt: Date;
   verifiedAt?: Date;
+  // digipay
+
+  trackingCode?: string;
+  purchaseType?: number;
+
+  isCredit?: boolean;
+  creditProvider?: string;
+  repaymentOption?: number;
+  rrn?: string;
+
+  deliveryStatus?: "pending" | "delivered" | "failed";
+  deliveredAt?: Date;
 }

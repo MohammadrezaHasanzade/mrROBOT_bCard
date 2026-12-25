@@ -33,7 +33,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const allowed = await consumeRateLimit(`payment-request:${user._id}`, 5, 60_000);
+  const allowed = await consumeRateLimit(
+    `payment-request:${user._id}`,
+    5,
+    60_000,
+  );
 
   if (!allowed) {
     return NextResponse.json(
@@ -43,9 +47,8 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json().catch(() => null);
-  const bodyData = body && typeof body === "object"
-    ? (body as Record<string, unknown>)
-    : null;
+  const bodyData =
+    body && typeof body === "object" ? (body as Record<string, unknown>) : null;
   const orderIdValue = bodyData?.orderId;
   const gatewayValue = bodyData?.gateway;
 
@@ -69,7 +72,10 @@ export async function POST(request: NextRequest) {
 
   if (!availableGateway) {
     return NextResponse.json(
-      { message: "این درگاه در حال حاضر فعال نیست. روش پرداخت دیگری انتخاب کنید." },
+      {
+        message:
+          "این درگاه در حال حاضر فعال نیست. روش پرداخت دیگری انتخاب کنید.",
+      },
       { status: 503, headers: noStore },
     );
   }
@@ -150,12 +156,14 @@ export async function POST(request: NextRequest) {
     });
 
     const configuredCallback = process.env.PAYMENT_CALLBACK_URL?.trim();
-    const callbackUrl = configuredCallback ||
+    const callbackUrl =
+      configuredCallback ||
       new URL("/api/payments/callback", request.nextUrl.origin).toString();
     const callback = new URL(callbackUrl);
 
     if (
-      (process.env.NODE_ENV === "production" && callback.protocol !== "https:") ||
+      (process.env.NODE_ENV === "production" &&
+        callback.protocol !== "https:") ||
       !["http:", "https:"].includes(callback.protocol)
     ) {
       await payments.updateOne(
@@ -170,7 +178,9 @@ export async function POST(request: NextRequest) {
       );
 
       return NextResponse.json(
-        { message: "آدرس بازگشت درگاه باید معتبر و در محیط عملیاتی HTTPS باشد." },
+        {
+          message: "آدرس بازگشت درگاه باید معتبر و در محیط عملیاتی HTTPS باشد.",
+        },
         { status: 500, headers: noStore },
       );
     }
@@ -183,8 +193,20 @@ export async function POST(request: NextRequest) {
         amountRial: order.amountRial,
         callbackUrl,
         description: `پرداخت سفارش ${order._id.toString()}`,
+
         customerName: order.customer.name,
         customerEmail: order.customer.email,
+        customerPhone: order.customer.phone,
+
+        items: order.items.map((item) => ({
+          productCode: item.productId,
+          title: item.title,
+          count: item.quantity,
+          productType:
+            item.productId === "desk-stand" || item.productId === "wall-stand"
+              ? 1
+              : 3,
+        })),
       });
 
       if (!result.authority || !result.paymentUrl) {

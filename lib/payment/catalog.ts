@@ -24,7 +24,12 @@ export const PAYMENT_CATALOG: Record<string, PaymentCatalogProduct> = {
     priceRial: 149_000_000,
     enabled: true,
   },
-    "ecommerce-website": {
+  "logo-design": {
+    title: "طراحی اختصاصی لوگو تجاری",
+    priceRial: 29_000_000,
+    enabled: true,
+  },
+  "ecommerce-website": {
     title: "طراحی وب‌سایت فروشگاهی",
     priceRial: 150_000_000,
     enabled: true,

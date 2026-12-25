@@ -22,7 +22,7 @@ interface CheckoutButtonProps extends Omit<
   onError?: (message: string) => void;
 }
 
-type PaymentGatewayCode = "bitpay" | "zarinpal";
+type PaymentGatewayCode = "bitpay" | "zarinpal" | "digipay";
 
 interface PaymentMethod {
   code: PaymentGatewayCode;

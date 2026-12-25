@@ -122,6 +122,62 @@ export const galleryItems: GalleryItem[] = [
     fkPrice: 17_900_000,
   },
   {
+    id: "logo-design",
+    title: "طراحی اختصاصی لوگو تجاری",
+    description: "نمونه کارهای طراحی اختصاصی لوگو",
+    cover: "/images/gallery/logo/logoTemp8.png",
+    href: "/catalog/logo-design",
+    images: [
+      {
+        src: "/images/gallery/logo/logoTemp1.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp2.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp3.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp4.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp5.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp6.svg",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp7.svg",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp8.png",
+        alt: "نمونه طراحی لوگو",
+      },
+      {
+        src: "/images/gallery/logo/logoTemp9.png",
+        alt: "نمونه طراحی لوگو",
+      },
+    ],
+    caption: "طراحی اختصاصی لوگو متناسب با شغل و فعالیت شما",
+    listItems: [
+      "با کمترین هزینه ممکن بهترین لوگو را برای تجارت خود بسازید",
+      "طراحی اختصاصی",
+      "مطابق سلیقه شما",
+      "امکان استفاده در هر سایز و اندازه",
+      "استایل های متنوع",
+      "",
+    ],
+    fkPrice: 5_900_000,
+    price: 2_900_000,
+  },
+  {
     id: "ecommerce-website",
     title: "طراحی و ساخت وبسایت",
     description: " نمونه‌کارهای طراحی سایت",
@@ -237,7 +293,6 @@ export const galleryItems: GalleryItem[] = [
       "استندهای جذاب رومیزی بزرگ",
       "استندهای رومیزی کوچک جهت منو آنلاین",
       "",
-
     ],
     fkPrice: 5_900_000,
     price: 3_900_000,
