@@ -125,14 +125,12 @@ async function ProductDetails({ params }: Props) {
                 <div className="relative flex justify-center items-center gap-2">
                   <span className="w-full h-1 bg-red-600/60 absolute left-0 top-3/5 -translate-y-2/5 z-30"></span>
                   <span className="text-olive-100/70">{product.fkPrice}</span>
+                  <span className="text-olive-100/70">تومان</span>
                 </div>
               </div>
               <div className="flex flex-col justify-center items-center gap-3">
                 <span className="text-lg font-semibold text-olive-50 shine-text">
                   قیمت با تخفیف ویژه
-                </span>
-                <span className="text-lg font-semibold text-olive-50 shine-text">
-                  {product.price}
                 </span>
               </div>
             </div>
@@ -142,6 +140,17 @@ async function ProductDetails({ params }: Props) {
                   ثبت سفارش
                 </span>
               </CheckoutButton>
+            </div>
+            <div className="flex flex-col justify-center items-center gap-5 text-olive-100">
+              <span>ارتباط مسقیم با پشتیبانی :</span>
+              <a
+                href="tel:+989301968800"
+                target="_blank"
+                rel="noopener noreferrer"
+                
+              >
+                09301968800
+              </a>
             </div>
           </div>
         </SheenPillDiv>
