@@ -132,6 +132,10 @@ async function ProductDetails({ params }: Props) {
                 <span className="text-lg font-semibold text-olive-50 shine-text">
                   قیمت با تخفیف ویژه
                 </span>
+                <div className="flex justify-center items-center gap-3">
+                  <span>{product.price}</span>
+                  <span>تومان</span>
+                </div>
               </div>
             </div>
             <div>
@@ -147,7 +151,6 @@ async function ProductDetails({ params }: Props) {
                 href="tel:+989301968800"
                 target="_blank"
                 rel="noopener noreferrer"
-                
               >
                 09301968800
               </a>
