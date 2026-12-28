@@ -1,0 +1,23 @@
+# ==========================================
+# mrROBOT - Robots.txt
+# ==========================================
+
+User-agent: *
+
+# Allow public website pages
+Allow: /
+
+# Block private and administrative routes
+Disallow: /admin
+Disallow: /profile
+
+# Block API endpoints
+Disallow: /api/
+
+# Block internal search and filtering URLs (if applicable)
+Disallow: /search?
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+
+# Sitemap
+Sitemap: https://mrrobot-bcard.vercel.app/sitemap.xml

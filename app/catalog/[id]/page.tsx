@@ -117,8 +117,8 @@ async function ProductDetails({ params }: Props) {
       </div>
       {/* Footer */}
       <div>
-        <SheenPillDiv height={250} width={320}>
-          <div className="w-full flex flex-col justify-center items-center gap-2">
+        <SheenPillDiv height={270} width={320}>
+          <div className="w-full flex flex-col justify-center items-center gap-2 py-3">
             <div className="w-full flex flex-col justify-center items-center gap-3">
               <div className="w-full flex justify-center items-center gap-3">
                 <span className="text-olive-100/80">قیمت</span>
@@ -145,7 +145,7 @@ async function ProductDetails({ params }: Props) {
                 </span>
               </CheckoutButton>
             </div>
-            <div className="flex flex-col justify-center items-center gap-5 text-olive-100">
+            <div className="flex flex-col justify-center items-center gap-3 text-olive-100">
               <span>ارتباط مسقیم با پشتیبانی :</span>
               <a
                 href="tel:+989301968800"

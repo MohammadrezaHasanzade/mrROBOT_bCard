@@ -1,9 +1,11 @@
 import AboutText from "@/components/aboutText/aboutText";
 import ContactUs from "@/components/contactUS/contactUs";
 import GoogleMapCard from "@/components/google-map-card/google-map-card";
+import Icon from "@/components/icon/icon";
 import SectionsScroll, {
   SectionProps,
 } from "@/components/sectionScroll/sectionScroll";
+import LiquidGlass from "@/components/ui/LiquidGlass";
 import Reveal from "@/components/ui/Reveal";
 import { userInfo } from "@/config/conf";
 
@@ -27,6 +29,28 @@ const sectionData: SectionProps[] = [
     description: (
       <Reveal delay={1000}>
         <ContactUs />
+      </Reveal>
+    ),
+  },
+  {
+    id: "call-us",
+    title: "جهت تماس مستقیم با مدیریت",
+    description: (
+      <Reveal delay={1000}>
+        <div className="size-full flex flex-col justify-center items-center gap-3">
+          <h2>ارتباط تلفنی با پشتیبانی</h2>
+          <LiquidGlass theme="light">
+            <a
+              href={`tel:${userInfo.phoneNumber}`}
+              className="flex justify-center items-end gap-2 hover:scale-105 transition-all"
+            >
+              <span className="tracking-widest shine-text text-2xl font-bold">
+                {userInfo.phone}
+              </span>
+              <Icon src="/icons/phone.svg" className="text-white/80" />
+            </a>
+          </LiquidGlass>
+        </div>
       </Reveal>
     ),
   },
