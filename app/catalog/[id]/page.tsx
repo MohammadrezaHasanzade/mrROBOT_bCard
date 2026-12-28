@@ -117,7 +117,7 @@ async function ProductDetails({ params }: Props) {
       </div>
       {/* Footer */}
       <div>
-        <SheenPillDiv height={200} width={320}>
+        <SheenPillDiv height={250} width={320}>
           <div className="w-full flex flex-col justify-center items-center gap-2">
             <div className="w-full flex flex-col justify-center items-center gap-3">
               <div className="w-full flex justify-center items-center gap-3">
