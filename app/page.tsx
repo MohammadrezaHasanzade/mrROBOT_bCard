@@ -45,9 +45,9 @@ export default function Page() {
           />
         </Reveal>
         <Reveal delay={1500}>
-          <p className=" text-xl shine-text-gold text-center">
+          <h2 className=" text-xl shine-text-gold text-center">
             {userInfo.title_one}
-          </p>
+          </h2>
         </Reveal>
         <Reveal delay={2000}>
           <a
@@ -76,7 +76,7 @@ export default function Page() {
         >
           <Icon src="/icons/info.svg" className="text-gray-400" />
           <span className="text-gray-400 text-xs font-semibold">
-            درباره کارت ویزیت هوشمند{" "}
+            اطلاعات بیشتر کارت ویزیت هوشمند{" "}
           </span>
         </Link>
       </Reveal>
@@ -92,19 +92,18 @@ export default function Page() {
             src="/icons/image.svg"
             className="text-emerald-200/80 animate-pulse"
           />
-          <span className="text-sm font-semibold text-emerald-200/80 animate-pulse">
+          <h4 className="text-sm font-semibold text-emerald-200/80 animate-pulse">
             مشاهده نمونه ها
-          </span>
+          </h4>
         </Link>
         <Link href="/notifications#support">
-          <span className="text-sm text-emerald-200/80">دریافت مشاوره</span>
+          <h4 className="text-sm text-emerald-200/80">دریافت مشاوره</h4>
         </Link>
       </Reveal>
       <Reveal
         delay={4000}
         className="w-full flex justify-around items-center gap-2 max-w-md my-3"
       >
-        {/* <AddContactButton name="حسن زاده-مسترربات" phone="+989301968800" /> */}
         <AddToContact
           contact={{
             name: "mr_ROBOT||مسترربات",

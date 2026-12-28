@@ -8,9 +8,9 @@ export default function ContactUs() {
   return (
     <div className="w-full flex flex-col justify-center items-center gap-5 mt-5">
       <div className="flex flex-col justify-center items-center gap-3 w-full">
-        <h3 className="text-gray-200 font-semibold" id="cantact">
-          آقای ربات در سوشیال مدیا
-        </h3>
+        <h1 className="text-gray-200 font-semibold" id="cantact">
+          ارتباط با ما
+        </h1>
 
         <div className="w-full h-24 flex justify-around items-center">
           <LiquidGlass
@@ -55,6 +55,20 @@ export default function ContactUs() {
           </LiquidGlass>
         </div>
       </div>
+      <div className="size-full flex flex-col justify-center items-center gap-3">
+        <h2>ارتباط تلفنی با پشتیبانی</h2>
+        <LiquidGlass theme="light">
+          <a
+            href={`tel:${userInfo.phoneNumber}`}
+            className="flex justify-center items-end gap-2 hover:scale-105 transition-all"
+          >
+            <span className="tracking-widest shine-text text-2xl font-bold">
+              {userInfo.phone}
+            </span>
+            <Icon src="/icons/phone.svg" className="text-white/80" />
+          </a>
+        </LiquidGlass>
+      </div>
       <div
         id="location"
         className="flex flex-col justify-start items-center gap-3 size-full"
@@ -65,7 +79,7 @@ export default function ContactUs() {
           url={userInfo.map.src}
           className="text-olive-200 w-full flex justify-center items-center"
         >
-          <Icon src="/icons/location.svg"/>
+          <Icon src="/icons/location.svg" />
           <p className="text-sm font-bold text-wrap text-center">
             {userInfo.address}
           </p>

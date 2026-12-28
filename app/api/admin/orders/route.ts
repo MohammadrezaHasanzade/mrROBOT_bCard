@@ -4,6 +4,7 @@ import { connection, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth/admin";
 import { getAuthCollections } from "@/lib/mongodb";
 import type { OrderDocument, OrderStatus } from "@/lib/payment/types";
+import { isShippingRequiredProduct } from "@/lib/payment/catalog";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
 const PAGE_SIZE = 30;
@@ -84,7 +85,15 @@ export async function GET(request: NextRequest) {
             phone: order.customer.phone,
             email: order.customer.email,
           },
-          items: order.items,
+          items: order.items.map((item) => ({
+            ...item,
+            shippingRequired: item.shippingRequired ?? isShippingRequiredProduct(item.productId),
+          })),
+          zboomShipment: order.zboomShipment ? {
+            ...order.zboomShipment,
+            requestedAt: order.zboomShipment.requestedAt.toISOString(),
+            updatedAt: order.zboomShipment.updatedAt.toISOString(),
+          } : null,
           amountRial: order.amountRial,
           currency: order.currency,
           status: order.status,

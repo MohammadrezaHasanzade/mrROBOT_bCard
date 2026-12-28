@@ -44,6 +44,3 @@ export default function Catalog() {
   );
 }
 
-{
-  /* <Gallery images={userInfo.gallery}/> */
-}

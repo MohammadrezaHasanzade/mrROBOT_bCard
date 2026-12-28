@@ -1,4 +1,5 @@
 import type { ObjectId } from "mongodb";
+import type { ZBoomStoredShipment } from "@/lib/shipping/zboom/types";
 
 export type OrderStatus =
   | "pending_payment"
@@ -19,6 +20,7 @@ export interface OrderItemSnapshot {
   quantity: number;
   unitPriceRial: number;
   lineTotalRial: number;
+  shippingRequired?: boolean;
 }
 
 export interface OrderDocument {
@@ -36,6 +38,7 @@ export interface OrderDocument {
   createdAt: Date;
   updatedAt: Date;
   paidAt?: Date;
+  zboomShipment?: ZBoomStoredShipment;
 }
 
 export interface PaymentDocument {

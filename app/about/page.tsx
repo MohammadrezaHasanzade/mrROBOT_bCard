@@ -8,7 +8,8 @@ import Reveal from "@/components/ui/Reveal";
 import { userInfo } from "@/config/conf";
 
 const eNAMAD = `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9257603&Code=4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za' alt='' style='cursor:pointer' code='4DeQGxjBE5lZGfBIiyZ9JAs8mrlCJ5Za'></a>`;
-const bitPay = `<a href="https://bitpay.ir/certificate-842612-mrrobot-bcard.vercel.app" target="_blank"><img src="https://bitpay.ir/theme/public/images/trusted-logo.svg"/></a>`
+const bitPay = `<a href="https://bitpay.ir/certificate-842612-mrrobot-bcard.vercel.app" target="_blank"><img src="https://bitpay.ir/theme/public/images/trusted-logo.svg"/></a>`;
+const emalls = `<a href='https://emalls.ir/Shop/106355/' target='_blank'><img width='75' height='112' style='margin:3px;' alt='نشان اعتباری ایمالز' referrerpolicy='origin' src='https://service.emalls.ir/neshan?id=106355' /></a>`;
 
 const sectionData: SectionProps[] = [
   {
@@ -43,20 +44,20 @@ const sectionData: SectionProps[] = [
     title: "نمادهای اعتماد تجارت الکترونیک",
     description: (
       <Reveal delay={1000}>
-        <div className="size-full flex justify-center items-center gap-8">
+        <section className="size-full flex justify-center items-center gap-8 flex-wrap ">
           <div dangerouslySetInnerHTML={{ __html: eNAMAD }} />
-          <div dangerouslySetInnerHTML={{__html: bitPay}}></div>
-        </div>
+          <div dangerouslySetInnerHTML={{ __html: bitPay }} />
+          <div dangerouslySetInnerHTML={{ __html: emalls }} />
+        </section>
       </Reveal>
     ),
   },
 ];
 
-
 export default function About() {
   return (
-    <section className="w-full mb-10">
+    <footer className="w-full mb-10">
       <SectionsScroll sectionData={sectionData} />
-    </section>
+    </footer>
   );
 }

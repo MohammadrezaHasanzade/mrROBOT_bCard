@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import ZBoomShipmentDialog from "@/components/notifications/ZBoomShipmentDialog";
 
 type PurchaseStatus =
   | "pending_payment"
@@ -16,6 +17,7 @@ interface PurchaseItem {
   quantity: number;
   unitPriceRial: number;
   lineTotalRial: number;
+  shippingRequired?: boolean;
 }
 
 interface PurchaseOrder {
@@ -31,6 +33,17 @@ interface PurchaseOrder {
   status: PurchaseStatus;
   createdAt: string;
   paidAt: string | null;
+  zboomShipment?: {
+    status: "creating" | "created" | "failed" | "unknown";
+    attemptId: string;
+    requestedAt: string;
+    updatedAt: string;
+    orderId?: number;
+    orderCode?: string;
+    warehouseId?: number;
+    parcels?: Array<{ id: number; externalId: string; barcode: string }>;
+    errorMessage?: string;
+  } | null;
 }
 
 interface OrdersResponse {
@@ -81,10 +94,13 @@ function formatToman(amountRial: number) {
 function OrderCard({
   order,
   mode,
+  onShipmentCreated,
 }: {
   order: PurchaseOrder;
   mode: "customer" | "admin";
+  onShipmentCreated: (orderId: string, shipment: NonNullable<PurchaseOrder["zboomShipment"]>) => void;
 }) {
+  const [shipmentDialogOpen, setShipmentDialogOpen] = useState(false);
   const purchaseDate = order.paidAt ?? order.createdAt;
   const isPaid = order.status === "paid";
 
@@ -161,6 +177,46 @@ function OrderCard({
         </div>
       </div>
 
+      {order.items.some((item) => item.shippingRequired) && order.zboomShipment?.status === "created" && (
+        <div className="mt-3 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-3 text-xs">
+          <p className="font-semibold text-emerald-200">مرسوله در زی‌بوم ثبت شده است</p>
+          {order.zboomShipment.orderCode && (
+            <p className="mt-2 text-white/65">کد سفارش زی‌بوم: <b dir="ltr">{order.zboomShipment.orderCode}</b></p>
+          )}
+          {order.zboomShipment.parcels?.map((parcel) => (
+            <p key={`${parcel.id}-${parcel.barcode}`} className="mt-1 text-white/65">بارکد مرسوله: <b dir="ltr">{parcel.barcode}</b></p>
+          ))}
+        </div>
+      )}
+
+      {mode === "admin" && isPaid && order.items.some((item) => item.shippingRequired) && (
+        <div className="mt-3 border-t border-white/8 pt-3">
+          {order.zboomShipment?.status === "creating" && (
+            <p className="text-xs text-amber-200">درخواست ثبت مرسوله در حال انجام است...</p>
+          )}
+          {order.zboomShipment?.status === "unknown" && (
+            <p role="alert" className="text-xs leading-6 text-amber-200">پاسخ قطعی زی‌بوم دریافت نشده است. برای جلوگیری از ثبت تکراری، ابتدا پنل زی‌بوم را با شناسه سفارش بررسی کن.</p>
+          )}
+          {order.zboomShipment?.status === "failed" && (
+            <p className="mb-2 text-xs text-rose-300">ثبت قبلی ناموفق بود: {order.zboomShipment.errorMessage || "خطای نامشخص"}</p>
+          )}
+          {order.zboomShipment?.status !== "created" && order.zboomShipment?.status !== "creating" && order.zboomShipment?.status !== "unknown" && (
+            <button type="button" onClick={() => setShipmentDialogOpen(true)} className="rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-300/15">
+              {order.zboomShipment?.status === "failed" ? "تلاش مجدد ثبت مرسوله" : "ثبت مرسوله در زی‌بوم"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {shipmentDialogOpen && order.customer && (
+        <ZBoomShipmentDialog
+          orderId={order.id}
+          customer={{ name: order.customer.name, phone: order.customer.phone }}
+          onClose={() => setShipmentDialogOpen(false)}
+          onCreated={(shipment) => onShipmentCreated(order.id, shipment)}
+        />
+      )}
+
       {mode === "customer" && (
         <div className="mt-3 border-t border-white/8 pt-3 text-left">
           <Link
@@ -203,6 +259,15 @@ export default function PurchaseHistory({
 
     return () => window.clearTimeout(timer);
   }, [search]);
+
+  const handleShipmentCreated = useCallback(
+    (orderId: string, shipment: NonNullable<PurchaseOrder["zboomShipment"]>) => {
+      setOrders((current) => current.map((order) =>
+        order.id === orderId ? { ...order, zboomShipment: shipment } : order,
+      ));
+    },
+    [],
+  );
 
   const loadPage = useCallback(
     async (targetPage: number, append: boolean) => {
@@ -396,7 +461,7 @@ export default function PurchaseHistory({
         )}
 
         {orders.map((order) => (
-          <OrderCard key={order.id} order={order} mode={mode} />
+          <OrderCard key={order.id} order={order} mode={mode} onShipmentCreated={handleShipmentCreated} />
         ))}
 
         {hasMore && (

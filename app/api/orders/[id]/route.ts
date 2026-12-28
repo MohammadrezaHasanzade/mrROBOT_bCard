@@ -1,3 +1,4 @@
+import { isShippingRequiredProduct } from "@/lib/payment/catalog";
 import { ObjectId } from "mongodb";
 import { connection, NextRequest, NextResponse } from "next/server";
 
@@ -54,7 +55,15 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       {
         order: {
           id: order._id.toString(),
-          items: order.items,
+          items: order.items.map((item) => ({
+            ...item,
+            shippingRequired: item.shippingRequired ?? isShippingRequiredProduct(item.productId),
+          })),
+          zboomShipment: order.zboomShipment ? {
+            ...order.zboomShipment,
+            requestedAt: order.zboomShipment.requestedAt.toISOString(),
+            updatedAt: order.zboomShipment.updatedAt.toISOString(),
+          } : null,
           amountRial: order.amountRial,
           currency: order.currency,
           status: order.status,

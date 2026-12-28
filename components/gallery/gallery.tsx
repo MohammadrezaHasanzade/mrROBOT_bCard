@@ -260,7 +260,7 @@ export default function Gallery({ items, className = "" }: GalleryProps) {
           {/* List Header */}
 
           <div className="shrink-0 text-center">
-            <h2 className="text-2xl font-black shine-text">گالری تصاویر</h2>
+            <h1 className="text-2xl font-black shine-text">گالری تصاویر</h1>
 
             <p className="mt-2 text-sm text-white/60">
               برای مشاهده تصاویر، یک دسته را انتخاب کنید.
