@@ -61,6 +61,13 @@ export const PAYMENT_CATALOG: Record<string, PaymentCatalogProduct> = {
     enabled: true,
     shippingRequired: true,
   },
+
+  "nfc-keytag":{
+    title: "تگ جا سویچی NFC",
+    priceRial: 900_000,
+    enabled: false,
+    shippingRequired: true,
+  }
 };
 
 export function getPurchasableProduct(productId: string) {

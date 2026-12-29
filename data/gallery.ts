@@ -297,4 +297,30 @@ export const galleryItems: GalleryItem[] = [
     fkPrice: 5_900_000,
     price: 3_900_000,
   },
+  {
+    id: "nfc-keytag",
+    title: "تگ جاسویچی nfc",
+    description: "تگ جاسویچی nfc برای ذخیره اطلاعات و انتقال سریع آن",
+    cover: "/images/gallery/QRStand/stand3.jpg",
+    href: "/catalog/nfc-keytag",
+    images: [
+      {
+        src: "/images/gallery/QRStand/stand3.jpg",
+        alt: "جاسویچی nfc",
+      },
+    ],
+    caption: "تگ جاسویچی nfc برای ذخیره اطلاعات و انتقال سریع آن",
+    listItems: [
+      "قابلیت رایت و ذخیره اطلاعات ",
+      "قابل پاکسازی اطلاعات قبلی و رایت اطلاعات جدید",
+      "مقاوم در برابر آب",
+      "قابل رمزنگاری",
+      "",
+      "",
+      "",
+      "",
+    ],
+    fkPrice: 320_000,
+    price: 90_000,
+  },
 ];
