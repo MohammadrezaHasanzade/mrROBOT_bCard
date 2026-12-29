@@ -28,9 +28,10 @@ export type GalleryItem = {
   href?: string;
   listItems?: string[];
   caption?: string;
-  warning?: string
+  warning?: string;
   fkPrice: number;
   price: number;
+  isActive?: boolean;
 };
 
 interface GalleryProps {
@@ -548,8 +549,16 @@ export default function Gallery({ items, className = "" }: GalleryProps) {
                   {/^(https?:\/\/|mailto:|tel:)/i.test(selectedItemHref) ? (
                     <a
                       href={selectedItemHref}
-                      target={/^https?:\/\//i.test(selectedItemHref) ? "_blank" : undefined}
-                      rel={/^https?:\/\//i.test(selectedItemHref) ? "noopener noreferrer" : undefined}
+                      target={
+                        /^https?:\/\//i.test(selectedItemHref)
+                          ? "_blank"
+                          : undefined
+                      }
+                      rel={
+                        /^https?:\/\//i.test(selectedItemHref)
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
                       className="inline-flex min-h-10 items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-500/90 px-6 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 active:scale-95"
                     >
                       مشاهده

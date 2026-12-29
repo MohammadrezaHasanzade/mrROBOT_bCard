@@ -58,12 +58,18 @@ async function ProductDetails({ params }: Props) {
           )}
         </div>
         <div className="flex items-center justify-center gap-5">
-          <CheckoutButton productId={product.id}>
-            <span className="font-semibold text-green-50/80">
-              {" "}
-              همین حالا سفارش بده
+          {product.isActive ? (
+            <CheckoutButton productId={product.id} className={``}>
+              <span className="font-semibold text-green-50/80">
+                {" "}
+                همین حالا سفارش بده
+              </span>
+            </CheckoutButton>
+          ) : (
+            <span className="border-2 border-red-600 bg-linear-60 from-red-800/70 via-red-500/60 to-fuchsia-700/60 font-bold text-red-50 text-center rounded-xl w-44 h-10 py-1 px-3">
+              ناموجود
             </span>
-          </CheckoutButton>
+          )}
           <SheenPillDiv
             height={43}
             width={43}
@@ -139,11 +145,17 @@ async function ProductDetails({ params }: Props) {
               </div>
             </div>
             <div>
-              <CheckoutButton productId={product.id}>
-                <span className="font-semibold text-lg text-green-50 shine-text">
-                  ثبت سفارش
+              {product.isActive ? (
+                <CheckoutButton productId={product.id} className={``}>
+                  <span className="font-semibold text-lg text-green-50 shine-text">
+                    ثبت سفارش
+                  </span>
+                </CheckoutButton>
+              ) : (
+                <span className="border-2 border-red-600 bg-linear-60 from-red-800/70 via-red-500/60 to-fuchsia-700/60 font-bold text-red-50 text-center rounded-xl w-44 h-10 py-1 px-3 shrink-0">
+                  ناموجود
                 </span>
-              </CheckoutButton>
+              )}
             </div>
             <div className="flex flex-col justify-center items-center gap-3 text-olive-100">
               <span>ارتباط مسقیم با پشتیبانی :</span>

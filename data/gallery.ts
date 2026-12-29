@@ -42,6 +42,7 @@ export const galleryItems: GalleryItem[] = [
     ],
     fkPrice: 8_800_000,
     price: 5_900_000,
+    isActive: true
   },
   {
     id: "bcard-special",
@@ -78,6 +79,7 @@ export const galleryItems: GalleryItem[] = [
     ],
     price: 10_900_000,
     fkPrice: 13_900_000,
+    isActive: true
   },
   {
     id: "bcard-pro",
@@ -120,6 +122,7 @@ export const galleryItems: GalleryItem[] = [
     ],
     price: 14_900_000,
     fkPrice: 17_900_000,
+    isActive: true
   },
   {
     id: "logo-design",
@@ -176,6 +179,7 @@ export const galleryItems: GalleryItem[] = [
     ],
     fkPrice: 5_900_000,
     price: 2_900_000,
+    isActive: true
   },
   {
     id: "ecommerce-website",
@@ -204,6 +208,7 @@ export const galleryItems: GalleryItem[] = [
     warning: "مبلغ پرداختی از طریق درگاه های پرداخت بعنوان بیعانه می باشد",
     fkPrice: 49_900_000,
     price: 44_900_000,
+    isActive: true
   },
   {
     id: "lead-agent",
@@ -296,16 +301,17 @@ export const galleryItems: GalleryItem[] = [
     ],
     fkPrice: 5_900_000,
     price: 3_900_000,
+    isActive: true
   },
   {
     id: "nfc-keytag",
     title: "تگ جاسویچی nfc",
     description: "تگ جاسویچی nfc برای ذخیره اطلاعات و انتقال سریع آن",
-    cover: "/images/gallery/QRStand/stand3.jpg",
+    cover: "/images/gallery/QRStand/stand3.jpeg",
     href: "/catalog/nfc-keytag",
     images: [
       {
-        src: "/images/gallery/QRStand/stand3.jpg",
+        src: "/images/gallery/QRStand/stand3.jpeg",
         alt: "جاسویچی nfc",
       },
     ],
@@ -322,5 +328,6 @@ export const galleryItems: GalleryItem[] = [
     ],
     fkPrice: 320_000,
     price: 90_000,
+    isActive: false
   },
 ];
