@@ -22,7 +22,7 @@ interface CheckoutButtonProps extends Omit<
   onError?: (message: string) => void;
 }
 
-type PaymentGatewayCode = "bitpay" | "zarinpal" | "digipay";
+type PaymentGatewayCode = "bitpay" | "zarinpal" | "digipay" | "torobpay";
 
 interface PaymentMethod {
   code: PaymentGatewayCode;
@@ -59,6 +59,10 @@ export default function CheckoutButton({
     PaymentGatewayCode | ""
   >("");
   const [error, setError] = useState<string | null>(null);
+  const [torobAddress, setTorobAddress] = useState("");
+  const [torobPostalCode, setTorobPostalCode] = useState("");
+  const [torobCity, setTorobCity] = useState("");
+  const [torobProvince, setTorobProvince] = useState("");
 
   const router = useRouter();
 
@@ -75,7 +79,11 @@ export default function CheckoutButton({
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/payments/methods", {
+    const methodsUrl = new URL("/api/payments/methods", window.location.origin);
+    methodsUrl.searchParams.set("productId", productId);
+    methodsUrl.searchParams.set("quantity", String(quantity));
+
+    fetch(methodsUrl.toString(), {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -88,6 +96,9 @@ export default function CheckoutButton({
 
         const available = Array.isArray(data.methods) ? data.methods : [];
         setMethods(available);
+        setSelectedGateway((current) =>
+          available.some((method) => method.code === current) ? current : "",
+        );
       })
       .catch((caught: unknown) => {
         if (caught instanceof Error && caught.name === "AbortError") return;
@@ -104,7 +115,7 @@ export default function CheckoutButton({
       });
 
     return () => controller.abort();
-  }, []);
+  }, [productId, quantity]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -128,6 +139,15 @@ export default function CheckoutButton({
 
   const handleCheckout = async () => {
     if (loading || disabled || !selectedGateway) return;
+
+    if (
+      selectedGateway === "torobpay" &&
+      (!torobAddress.trim() || !torobCity.trim() || !torobProvince.trim() ||
+        !/^\d{10}$/.test(torobPostalCode.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/\D/g, "")))
+    ) {
+      setError("برای پرداخت ترب‌پی، آدرس، استان، شهر و کدپستی ۱۰ رقمی را کامل کن.");
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -154,16 +174,30 @@ export default function CheckoutButton({
         throw new Error(orderData.message ?? "ثبت سفارش ناموفق بود.");
       }
 
-      const paymentResponse = await fetch("/api/payments/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({
-          orderId: orderData.order.id,
-          gateway: selectedGateway,
-        }),
-      });
+      const torobPaySelected = selectedGateway === "torobpay";
+      const paymentResponse = await fetch(
+        torobPaySelected ? "/api/payments/torobpay/request" : "/api/payments/request",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          cache: "no-store",
+          body: JSON.stringify(
+            torobPaySelected
+              ? {
+                  orderId: orderData.order.id,
+                  address: torobAddress,
+                  postalCode: torobPostalCode,
+                  city: torobCity,
+                  province: torobProvince,
+                }
+              : {
+                  orderId: orderData.order.id,
+                  gateway: selectedGateway,
+                },
+          ),
+        },
+      );
 
       if (paymentResponse.status === 401) {
         redirectToLogin();
@@ -291,6 +325,61 @@ export default function CheckoutButton({
           <p className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm leading-6 text-amber-200/80">
             در حال حاضر هیچ درگاه پرداختی روی سرور پیکربندی نشده است.
           </p>
+        )}
+
+        {selectedGateway === "torobpay" && (
+          <fieldset disabled={loading} className="mt-4 space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+            <legend className="px-1 text-sm font-semibold text-white">اطلاعات لازم برای خرید اقساطی</legend>
+            <label className="block space-y-1.5">
+              <span className="text-xs text-white/65">آدرس کامل</span>
+              <textarea
+                value={torobAddress}
+                onChange={(event) => setTorobAddress(event.target.value)}
+                rows={3}
+                maxLength={500}
+                autoComplete="street-address"
+                className="w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-lime-300/60"
+                placeholder="استان، شهر، خیابان، پلاک و واحد"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1.5">
+                <span className="text-xs text-white/65">استان</span>
+                <input
+                  value={torobProvince}
+                  onChange={(event) => setTorobProvince(event.target.value)}
+                  maxLength={80}
+                  autoComplete="address-level1"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-lime-300/60"
+                  placeholder="مثلاً تهران"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs text-white/65">شهر</span>
+                <input
+                  value={torobCity}
+                  onChange={(event) => setTorobCity(event.target.value)}
+                  maxLength={80}
+                  autoComplete="address-level2"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-lime-300/60"
+                  placeholder="مثلاً کرج"
+                />
+              </label>
+            </div>
+            <label className="block space-y-1.5">
+              <span className="text-xs text-white/65">کدپستی ۱۰ رقمی</span>
+              <input
+                value={torobPostalCode}
+                onChange={(event) => setTorobPostalCode(event.target.value)}
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={10}
+                className="w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-lime-300/60"
+                placeholder="۱۰ رقم بدون خط تیره"
+              />
+            </label>
+            <p className="text-xs leading-5 text-white/45">شماره موبایل و نام از حساب کاربری دریافت می‌شود.</p>
+          </fieldset>
         )}
 
         {error && (
