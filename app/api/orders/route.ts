@@ -5,7 +5,7 @@ import { getCustomerUser } from "@/lib/auth/customer-session";
 import { isSameOriginRequest } from "@/lib/auth/helpers";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { getAuthCollections } from "@/lib/mongodb";
-import { getPurchasableProduct, isShippingRequiredProduct } from "@/lib/payment/catalog";
+import { getPurchasableProduct } from "@/lib/payment/catalog";
 import type { OrderItemSnapshot } from "@/lib/payment/types";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
@@ -65,15 +65,7 @@ export async function GET(request: NextRequest) {
       {
         orders: documents.map((order) => ({
           id: order._id.toString(),
-          items: order.items.map((item) => ({
-            ...item,
-            shippingRequired: item.shippingRequired ?? isShippingRequiredProduct(item.productId),
-          })),
-          zboomShipment: order.zboomShipment ? {
-            ...order.zboomShipment,
-            requestedAt: order.zboomShipment.requestedAt.toISOString(),
-            updatedAt: order.zboomShipment.updatedAt.toISOString(),
-          } : null,
+          items: order.items,
           amountRial: order.amountRial,
           currency: order.currency,
           status: order.status,
@@ -184,7 +176,6 @@ export async function POST(request: NextRequest) {
       quantity,
       unitPriceRial: product.priceRial,
       lineTotalRial,
-      shippingRequired: product.shippingRequired,
     });
   }
 
@@ -198,6 +189,12 @@ export async function POST(request: NextRequest) {
   try {
     const { orders } = await getAuthCollections();
     const now = new Date();
+
+    const rawTorobClid = request.cookies.get("torob_clid")?.value;
+    const torobClid =
+      rawTorobClid && rawTorobClid.length <= 128 && /^[A-Za-z0-9._~-]+$/.test(rawTorobClid)
+        ? rawTorobClid
+        : undefined;
 
     const order = {
       _id: new ObjectId(),
@@ -213,6 +210,7 @@ export async function POST(request: NextRequest) {
       status: "pending_payment" as const,
       createdAt: now,
       updatedAt: now,
+      ...(torobClid ? { torobClid } : {}),
     };
 
     await orders.insertOne(order);

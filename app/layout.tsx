@@ -13,6 +13,7 @@ import BatteryWarning from "@/components/system/BatteryWarning";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 // import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
+import TorobAttributionCapture from "@/components/torob/TorobAttributionCapture";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mrrobot-bcard.vercel.app/";
@@ -136,6 +137,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InstallPWA />
         <Analytics />
         <JsonLd siteUrl={siteUrl} />
+	<TorobAttributionCapture />
         <main className="flex max-h-screen h-screen w-full flex-col overflow-hidden relative">
           <MatrixBackground className="absolute top-0 left-0 -z-40 brightness-75" />
           <Image

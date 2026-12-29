@@ -190,6 +190,11 @@ export async function getAuthCollections() {
         { name: "orders_status_created" },
       ),
 
+      db.collection<OrderDocument>("orders").createIndex(
+        { torobClid: 1, createdAt: 1 },
+        { name: "orders_torob_created" },
+      ),
+
       db.collection<PaymentDocument>("payments").createIndex(
         { orderId: 1, createdAt: -1 },
         { name: "payments_order_created" },
