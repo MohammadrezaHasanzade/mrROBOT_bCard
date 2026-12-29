@@ -1,131 +1,89 @@
 import { createPublicKey, verify } from "node:crypto";
 
-const PUBLIC_KEY =
+const TOROB_PUBLIC_KEY_DER_BASE64 =
   "MCowBQYDK2VwAyEAt6Mu4T0pBORY11W+QeM35UsmLO3vsf+6yKpFDEImFk0=";
 
-const publicKey = createPublicKey({
-  key: Buffer.from(PUBLIC_KEY, "base64"),
+const TOROB_PUBLIC_KEY = createPublicKey({
+  key: Buffer.from(TOROB_PUBLIC_KEY_DER_BASE64, "base64"),
   format: "der",
   type: "spki",
 });
 
-type JwtPayload = {
+type TorobJwtPayload = {
   aud?: unknown;
   exp?: unknown;
   nbf?: unknown;
 };
 
-function decodeSegment<T>(segment: string): T | null {
+function decodeJsonSegment<T>(segment: string): T | null {
   try {
-    return JSON.parse(
-      Buffer.from(segment, "base64url").toString("utf8")
-    ) as T;
+    return JSON.parse(Buffer.from(segment, "base64url").toString("utf8")) as T;
   } catch {
     return null;
   }
 }
 
+export type TorobTokenVerification =
+  | { valid: true }
+  | { valid: false; reason: string; details?: Record<string, unknown> };
+
 export function verifyTorobTokenDetailed(
   token: string,
-  expectedAudience: string
-):
-  | { valid: true }
-  | {
-      valid: false;
-      reason: string;
-      details?: Record<string, unknown>;
-    } {
+  expectedAudience: string,
+): TorobTokenVerification {
   const parts = token.split(".");
-
   if (parts.length !== 3 || parts.some((part) => !part)) {
     return { valid: false, reason: "invalid_jwt_format" };
   }
 
   const [encodedHeader, encodedPayload, encodedSignature] = parts;
+  const header = decodeJsonSegment<{ alg?: unknown; typ?: unknown; v?: unknown }>(encodedHeader);
+  const payload = decodeJsonSegment<TorobJwtPayload>(encodedPayload);
 
-  const header = decodeSegment<{ alg?: unknown }>(encodedHeader);
-  const payload = decodeSegment<JwtPayload>(encodedPayload);
-
-  if (!header || !payload) {
-    return { valid: false, reason: "invalid_jwt_payload" };
+  if (!header || header.alg !== "EdDSA" || !payload) {
+    return { valid: false, reason: "invalid_jwt_header_or_payload" };
   }
 
-  if (header.alg !== "EdDSA") {
-    return {
-      valid: false,
-      reason: "invalid_algorithm",
-      details: { algorithm: header.alg },
-    };
-  }
-
-  const audienceMatches =
-    payload.aud === expectedAudience ||
-    (Array.isArray(payload.aud) &&
-      payload.aud.includes(expectedAudience));
-
-  if (!audienceMatches) {
+  if (typeof payload.aud !== "string" || payload.aud !== expectedAudience) {
     return {
       valid: false,
       reason: "audience_mismatch",
-      details: {
-        expected: expectedAudience,
-        received: payload.aud,
-      },
+      details: { expectedAudience, receivedAudience: payload.aud },
     };
   }
 
-  if (
-    typeof payload.exp !== "number" ||
-    typeof payload.nbf !== "number"
-  ) {
-    return {
-      valid: false,
-      reason: "invalid_exp_or_nbf",
-      details: {
-        exp: payload.exp,
-        nbf: payload.nbf,
-      },
-    };
+  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+    return { valid: false, reason: "invalid_exp" };
+  }
+
+  if (typeof payload.nbf !== "number" || !Number.isFinite(payload.nbf)) {
+    return { valid: false, reason: "invalid_nbf" };
   }
 
   const now = Math.floor(Date.now() / 1000);
-
   if (now >= payload.exp) {
-    return {
-      valid: false,
-      reason: "token_expired",
-      details: { exp: payload.exp, now },
-    };
+    return { valid: false, reason: "token_expired", details: { exp: payload.exp, now } };
   }
-
   if (now < payload.nbf) {
-    return {
-      valid: false,
-      reason: "token_not_yet_valid",
-      details: { nbf: payload.nbf, now },
-    };
+    return { valid: false, reason: "token_not_yet_valid", details: { nbf: payload.nbf, now } };
   }
 
   try {
-    const validSignature = verify(
+    const signatureIsValid = verify(
       null,
       Buffer.from(`${encodedHeader}.${encodedPayload}`),
-      publicKey,
-      Buffer.from(encodedSignature, "base64url")
+      TOROB_PUBLIC_KEY,
+      Buffer.from(encodedSignature, "base64url"),
     );
 
-    if (!validSignature) {
-      return {
-        valid: false,
-        reason: "invalid_signature",
-      };
-    }
-
-    return { valid: true };
+    return signatureIsValid
+      ? { valid: true }
+      : { valid: false, reason: "invalid_signature" };
   } catch {
-    return {
-      valid: false,
-      reason: "signature_verification_error",
-    };
+    return { valid: false, reason: "signature_verification_error" };
   }
+}
+
+export function verifyTorobToken(token: string, expectedAudience: string): boolean {
+  return verifyTorobTokenDetailed(token, expectedAudience).valid;
 }
