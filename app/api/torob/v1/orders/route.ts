@@ -3,14 +3,16 @@ import type { Filter } from "mongodb";
 
 import { getAuthCollections } from "@/lib/mongodb";
 import type { OrderDocument } from "@/lib/payment/types";
-import { verifyTorobToken } from "@/lib/torob/auth";
-
+import { verifyTorobTokenDetailed } from "@/lib/torob/auth";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
 const MAX_LIMIT = 1000;
 
 function jsonError(message: string, status: number) {
-  return NextResponse.json({ success: false, error: message }, { status, headers: noStore });
+  return NextResponse.json(
+    { success: false, error: message },
+    { status, headers: noStore },
+  );
 }
 
 function getSiteUrl() {
@@ -31,11 +33,49 @@ export async function GET(request: NextRequest) {
     return jsonError("Torob order tracking is disabled for this shop.", 403);
   }
 
-  const tokenVersion = request.headers.get("x-torob-token-version");
-  const token = request.headers.get("x-torob-token");
-  const host = request.headers.get("host");
+  // const tokenVersion = request.headers.get("x-torob-token-version");
+  // const token = request.headers.get("x-torob-token");
+  // const host = request.headers.get("host");
 
-  if (tokenVersion !== "1" || !token || !host || !verifyTorobToken(token, host)) {
+  // if (tokenVersion !== "1" || !token || !host || !verifyTorobToken(token, host)) {
+  //   return jsonError("Unauthorized Torob request.", 401);
+  // }
+
+  const tokenVersion = request.headers.get("x-torob-token-version");
+
+  const token = (request.headers.get("x-torob-token") ?? "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+
+  const host = request.headers.get("host") ?? "";
+
+  console.info("[TOROB_REQUEST]", {
+    host,
+    forwardedHost: request.headers.get("x-forwarded-host"),
+    tokenVersion,
+    hasToken: Boolean(token),
+    tokenLength: token.length,
+    query: Object.fromEntries(request.nextUrl.searchParams.entries()),
+  });
+
+  if (tokenVersion !== "1" || !token || !host) {
+    console.error("[TOROB_AUTH_HEADERS_INVALID]", {
+      host,
+      tokenVersion,
+      hasToken: Boolean(token),
+    });
+
+    return jsonError("Unauthorized Torob request.", 401);
+  }
+
+  const authResult = verifyTorobTokenDetailed(token, host);
+
+  if (!authResult.valid) {
+    console.error("[TOROB_AUTH_REJECTED]", {
+      host,
+      ...authResult,
+    });
+
     return jsonError("Unauthorized Torob request.", 401);
   }
 
@@ -49,7 +89,10 @@ export async function GET(request: NextRequest) {
 
   const purchaseTimestamp = new Date(rawTimestamp);
   if (!Number.isFinite(purchaseTimestamp.getTime())) {
-    return jsonError("purchase_timestamp_gt must be a valid ISO 8601 timestamp.", 400);
+    return jsonError(
+      "purchase_timestamp_gt must be a valid ISO 8601 timestamp.",
+      400,
+    );
   }
 
   const limit = Number(rawLimit);
@@ -92,7 +135,10 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { success: true, data },
-      { status: 200, headers: { ...noStore, "Content-Type": "application/json" } },
+      {
+        status: 200,
+        headers: { ...noStore, "Content-Type": "application/json" },
+      },
     );
   } catch (error) {
     console.error("[TOROB_ORDERS_GET]", error);
