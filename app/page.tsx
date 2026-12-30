@@ -27,15 +27,15 @@ const productLink = [
   {
     id: "qr-code-stand",
     href: "/catalog/wall-stand",
-    title: "درخواست ساخت استند رومیزی یا دیواری"
-  }
+    title: "درخواست ساخت استند رومیزی یا دیواری",
+  },
 ];
 
 export default function Page() {
   return (
-    <section className="w-full flex flex-col justify-start items-center gap-5">
-      <div className="flex flex-col justify-center items-center gap-5">
-        <Reveal delay={1000}>
+    <Reveal delay={1500}>
+      <section className="w-full flex flex-col justify-start items-center gap-5">
+        <div className="flex flex-col justify-center items-center gap-5">
           <TypingText
             text={userInfo.business_name}
             deletingSpeed={50}
@@ -43,13 +43,11 @@ export default function Page() {
             typingSpeed={70}
             className={`font-semibold text-4xl text-center text-olive-50`}
           />
-        </Reveal>
-        <Reveal delay={1500}>
+
           <h2 className=" text-xl shine-text-gold text-center">
             {userInfo.title_one}
           </h2>
-        </Reveal>
-        <Reveal delay={2000}>
+
           <a
             href={`tel:${userInfo.phoneNumber}`}
             className="flex justify-center items-end gap-2 hover:scale-105 transition-all"
@@ -59,16 +57,13 @@ export default function Page() {
             </span>
             <Icon src="/icons/phone.svg" className="text-white/80" />
           </a>
-        </Reveal>
-        <Reveal delay={2500}>
+
           <DynamicText data={userInfo.title_three} />
-        </Reveal>
-      </div>
-      <Reveal
-        delay={3000}
-        className="flex flex-col justify-start items-center gap-5"
-      >
-        <ProductLinkRotator items={productLink} width={280} height={50} />
+        </div>
+
+        <h1>
+          <ProductLinkRotator items={productLink} width={280} height={50} />
+        </h1>
 
         <Link
           href="/catalog#b-card"
@@ -79,11 +74,7 @@ export default function Page() {
             اطلاعات بیشتر کارت ویزیت هوشمند{" "}
           </span>
         </Link>
-      </Reveal>
-      <Reveal
-        delay={3500}
-        className="w-full flex justify-around items-center gap-2 max-w-md "
-      >
+
         <Link
           href="/catalog"
           className="flex justify-center items-center gap-1"
@@ -99,11 +90,7 @@ export default function Page() {
         <Link href="/notifications#support">
           <h4 className="text-sm text-emerald-200/80">دریافت مشاوره</h4>
         </Link>
-      </Reveal>
-      <Reveal
-        delay={4000}
-        className="w-full flex justify-around items-center gap-2 max-w-md my-3"
-      >
+
         <AddToContact
           contact={{
             name: "mr_ROBOT||مسترربات",
@@ -115,7 +102,7 @@ export default function Page() {
             address: "Karaj, Iran",
           }}
         />
-      </Reveal>
-    </section>
+      </section>
+    </Reveal>
   );
 }

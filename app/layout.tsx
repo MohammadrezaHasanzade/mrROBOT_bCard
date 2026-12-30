@@ -8,8 +8,8 @@ import Image from "next/image";
 import MatrixBackground from "@/components/ui/MatrixBackground/MatrixBackground";
 import JsonLd from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
-import InternetStatus from "@/components/system/InternetStatus";
-import BatteryWarning from "@/components/system/BatteryWarning";
+// import InternetStatus from "@/components/system/InternetStatus";
+// import BatteryWarning from "@/components/system/BatteryWarning";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 // import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
   title: {
     default: userInfo.tab_title,
-    template: "%s | MR_ROBOT",
+    template: "%s ",
   },
   description: userInfo.description,
   keywords: `${userInfo.keywords}`,
@@ -117,14 +117,12 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#0f172a" },
     { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
   ],
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-    const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
-    const gtmAllId = process.env.NEXT_PUBLIC_GTM_ALL_ID;
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+  const gtmAllId = process.env.NEXT_PUBLIC_GTM_ALL_ID;
 
   return (
     <html
@@ -139,7 +137,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InstallPWA />
         <Analytics />
         <JsonLd siteUrl={siteUrl} />
-	<TorobAttributionCapture />
+        <TorobAttributionCapture />
         <main className="flex max-h-screen h-screen w-full flex-col overflow-hidden relative">
           <MatrixBackground className="absolute top-0 left-0 -z-40 brightness-75" />
           <Image
@@ -161,8 +159,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </section>
           <Navbar />
         </main>
-        <InternetStatus />
-        <BatteryWarning />
+        {/* <InternetStatus />
+        <BatteryWarning /> */}
 
         {/* <VpnProxyMonitor /> */}
       </body>
