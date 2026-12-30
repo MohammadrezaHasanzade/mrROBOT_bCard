@@ -253,6 +253,7 @@ export const galleryItems: GalleryItem[] = [
     ],
     fkPrice: 19_800_000,
     price: 15_900_000,
+    isActive: true
   },
   {
     id: "wall-stand",

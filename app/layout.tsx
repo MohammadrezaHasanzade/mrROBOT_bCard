@@ -10,7 +10,6 @@ import JsonLd from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
 // import InternetStatus from "@/components/system/InternetStatus";
 // import BatteryWarning from "@/components/system/BatteryWarning";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 // import VpnProxyMonitor from "@/components/system/VpnProxyMonitor";
 import TorobAttributionCapture from "@/components/torob/TorobAttributionCapture";
@@ -120,7 +119,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const gtmAllId = process.env.NEXT_PUBLIC_GTM_ALL_ID;
 
   return (
@@ -153,7 +151,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             overscroll-y-contain scroll-smooth"
           >
             {children}
-            {gaId && <GoogleAnalytics gaId={gaId} />}
           </section>
           <Navbar />
         </main>

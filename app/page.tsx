@@ -75,21 +75,23 @@ export default function Page() {
           </span>
         </Link>
 
-        <Link
-          href="/catalog"
-          className="flex justify-center items-center gap-1"
-        >
-          <Icon
-            src="/icons/image.svg"
-            className="text-emerald-200/80 animate-pulse"
-          />
-          <h4 className="text-sm font-semibold text-emerald-200/80 animate-pulse">
-            مشاهده نمونه ها
-          </h4>
-        </Link>
-        <Link href="/notifications#support">
-          <h4 className="text-sm text-emerald-200/80">دریافت مشاوره</h4>
-        </Link>
+        <div className="size-full flex justify-around items-center gap-5">
+          <Link
+            href="/catalog"
+            className="flex justify-center items-center gap-1"
+          >
+            <Icon
+              src="/icons/image.svg"
+              className="text-emerald-200/80 animate-pulse"
+            />
+            <h4 className="text-sm font-semibold text-emerald-200/80 animate-pulse">
+              مشاهده نمونه ها
+            </h4>
+          </Link>
+          <Link href="/notifications#support">
+            <h4 className="text-sm text-emerald-200/80">دریافت مشاوره</h4>
+          </Link>
+        </div>
 
         <AddToContact
           contact={{
