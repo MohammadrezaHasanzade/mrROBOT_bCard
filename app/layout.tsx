@@ -121,7 +121,6 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
   const gtmAllId = process.env.NEXT_PUBLIC_GTM_ALL_ID;
 
   return (
@@ -131,7 +130,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${vazirmatn.variable} ${kenia.variable} antialiased`}
     >
-      {gtmId && <GoogleTagManager gtmId={gtmId} />}
       {gtmAllId && <GoogleTagManager gtmId={gtmAllId} />}
       <body className="flex w-full min-h-screen h-screen max-h-screen flex-col select-none">
         <InstallPWA />
