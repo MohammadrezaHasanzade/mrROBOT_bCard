@@ -75,7 +75,7 @@ export default function Page() {
           </span>
         </Link>
 
-        <div className="size-full flex justify-around items-center gap-5">
+        <div className="size-full flex justify-around items-center gap-5 max-w-md">
           <Link
             href="/catalog"
             className="flex justify-center items-center gap-1"
